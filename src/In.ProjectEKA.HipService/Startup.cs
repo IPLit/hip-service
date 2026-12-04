@@ -80,6 +80,11 @@ namespace In.ProjectEKA.HipService
 
         public void ConfigureServices(IServiceCollection services)
         {
+            var bahmniConfiguration = new BahmniConfiguration(new OpenMrsClient(
+                HttpClient,
+                Configuration.GetSection(Constants.CONFIG_KEY).Get<OpenMrsConfiguration>()));
+            Configuration.GetSection("Bahmni").Bind(bahmniConfiguration);
+
             services.AddHttpClient();
             services
                 .AddDbContext<LinkPatientContext>(options =>
@@ -155,8 +160,7 @@ namespace In.ProjectEKA.HipService
                 .AddScoped<IDataFlowRepository, DataFlowRepository>()
                 .AddScoped<IHealthInformationRepository, HealthInformationRepository>()
                 .AddSingleton(Configuration.GetSection("Gateway").Get<GatewayConfiguration>())
-                .AddSingleton(Configuration.GetSection("Bahmni").Get<BahmniConfiguration>new OpenMrsClient(HttpClient,
-                    Configuration.GetSection(Constants.CONFIG_KEY).Get<OpenMrsConfiguration>())())
+                .AddSingleton(bahmniConfiguration)
                 .AddSingleton(Configuration.GetSection("Cors").Get<CorsConfiguration>())
                 .AddSingleton(GatewaySessionTokenStore.FromConfiguration(
                     Configuration.GetSection("Gateway").Get<GatewayConfiguration>()))
