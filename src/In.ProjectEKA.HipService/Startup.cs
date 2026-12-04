@@ -155,19 +155,13 @@ namespace In.ProjectEKA.HipService
                 .AddScoped<IDataFlowRepository, DataFlowRepository>()
                 .AddScoped<IHealthInformationRepository, HealthInformationRepository>()
                 .AddSingleton(Configuration.GetSection("Gateway").Get<GatewayConfiguration>())
-                .AddSingleton<BahmniConfiguration>(sp =>
-                {
-                    var bahmniConfiguration = new BahmniConfiguration(sp.GetRequiredService<IOpenMrsClient>());
-                    Configuration.GetSection("Bahmni").Bind(bahmniConfiguration);
-                    return bahmniConfiguration;
-                }) // for HFR ID and facility name visit location wise
+                .AddSingleton(Configuration.GetSection("Bahmni").Get<BahmniConfiguration>new OpenMrsClient(HttpClient,
+                    Configuration.GetSection(Constants.CONFIG_KEY).Get<OpenMrsConfiguration>())())
                 .AddSingleton(Configuration.GetSection("Cors").Get<CorsConfiguration>())
-                .AddSingleton(sp => GatewaySessionTokenStore.FromConfiguration(
-                    sp.GetRequiredService<GatewayConfiguration>()))
-                .AddSingleton(sp => new GatewayClient(
-                    HttpClient,
-                    sp.GetRequiredService<GatewayConfiguration>(),
-                    sp.GetRequiredService<GatewaySessionTokenStore>()))
+                .AddSingleton(GatewaySessionTokenStore.FromConfiguration(
+                    Configuration.GetSection("Gateway").Get<GatewayConfiguration>()))
+                .AddSingleton(new GatewayClient(HttpClient,
+                    Configuration.GetSection("Gateway").Get<GatewayConfiguration>()))
                 .AddScoped<IGatewayClient, GatewayClient>()
                 .AddSingleton(Configuration.GetSection("OpenMrs").Get<OpenMrsConfiguration>())
                 .AddSingleton(new OpenMrsClient(HttpClient,

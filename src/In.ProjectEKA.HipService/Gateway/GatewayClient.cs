@@ -36,7 +36,7 @@ namespace In.ProjectEKA.HipService.Gateway
         public GatewayClient(
             HttpClient httpClient,
             GatewayConfiguration gatewayConfiguration,
-            GatewaySessionTokenStore tokenStore)
+            GatewaySessionTokenStore tokenStore = null)
         {
             this.httpClient = httpClient;
             configuration = gatewayConfiguration;

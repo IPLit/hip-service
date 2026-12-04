@@ -41,7 +41,7 @@ namespace In.ProjectEKA.HipService.Gateway
         {
             var minutes = configuration?.SessionTokenRenewalBufferMinutes ?? 2;
             if (minutes < 0)
-                minutes = 0;
+                minutes = 2;
             return new GatewaySessionTokenStore(TimeSpan.FromMinutes(minutes));
         }
 
