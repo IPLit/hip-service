@@ -85,8 +85,8 @@ namespace In.ProjectEKA.HipService.Gateway
                     Method = HttpMethod.Post,
                     Content = new StringContent(json, Encoding.UTF8, MediaTypeNames.Application.Json)
                 };
-                if (correlationId != null)
-                    message.Headers.Add(Constants.CORRELATION_ID, correlationId);
+                // if (correlationId != null)
+                //     message.Headers.Add(Constants.CORRELATION_ID, correlationId);
                 message.Headers.Add("REQUEST-ID", Guid.NewGuid().ToString());
                 message.Headers.Add("TIMESTAMP", DateTime.UtcNow.ToString(Constants.TIMESTAMP_FORMAT));
                 message.Headers.Add("X-CM-ID", configuration.CmSuffix);
@@ -103,8 +103,17 @@ namespace In.ProjectEKA.HipService.Gateway
 
                 var definition = new {accessToken = "", tokenType = "", expiresIn = 0};
                 var result = JsonConvert.DeserializeAnonymousType(response, definition);
+                if (result == null || string.IsNullOrEmpty(result.accessToken) || string.IsNullOrEmpty(result.tokenType))
+                {
+                    Log.Error(
+                        "Gateway session response did not include a token. Body: {Body}",
+                        response);
+                    return null;
+                }
+
                 var tokenType = char.ToUpper(result.tokenType[0]) + result.tokenType.Substring(1);
-                Log.Information(
+                // Logged at Error so it is kept with the session-failure logs. The collected log stream drops Information.
+                Log.Error(
                     "Obtained gateway session token. ExpiresInSeconds: {ExpiresInSeconds}",
                     result.expiresIn);
                 return new GatewaySessionToken($"{tokenType} {result.accessToken}", result.expiresIn);
