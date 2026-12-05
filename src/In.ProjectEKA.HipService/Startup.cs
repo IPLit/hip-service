@@ -80,9 +80,13 @@ namespace In.ProjectEKA.HipService
 
         public void ConfigureServices(IServiceCollection services)
         {
-            var bahmniConfiguration = new BahmniConfiguration(new OpenMrsClient(
-                HttpClient,
-                Configuration.GetSection(Constants.CONFIG_KEY).Get<OpenMrsConfiguration>()));
+            var gatewayConfiguration = Configuration.GetSection("Gateway").Get<GatewayConfiguration>();
+            var openMrsConfiguration = Configuration.GetSection("OpenMrs").Get<OpenMrsConfiguration>();
+            var hipConfiguration = Configuration.GetSection(Constants.CONFIG_KEY).Get<OpenMrsConfiguration>();
+            var jwtConfiguration = Configuration.GetSection("Jwt").Get<JwtConfiguration>();
+            var corsConfiguration = Configuration.GetSection("Cors").Get<CorsConfiguration>();
+
+            var bahmniConfiguration = new BahmniConfiguration(new OpenMrsClient(HttpClient, hipConfiguration));
             Configuration.GetSection("Bahmni").Bind(bahmniConfiguration);
 
             services.AddHttpClient();
@@ -128,15 +132,13 @@ namespace In.ProjectEKA.HipService
                 .AddScoped<ICareContextRepository, OpenMrsCareContextRepository>()
                 .AddScoped<IDiscoveryRequestRepository, DiscoveryRequestRepository>()
                 .AddScoped<IPatientDiscovery, PatientDiscovery>()
-                .AddScoped<IUserAuthService,UserAuthService>()
-                .AddScoped<IPatientNotificationService,PatientNotificationService>()
-                .AddScoped<ICareContextService,CareContextService>()
-                .AddScoped<ISmsNotificationService,SmsNotificationService>()
-                .AddScoped<HipFacilityResolver>()
                 .AddScoped<IUserAuthService, UserAuthService>()
-                .AddScoped<IPatientProfileService,PatientProfileService>()
+                .AddScoped<IPatientNotificationService, PatientNotificationService>()
                 .AddScoped<ICareContextService, CareContextService>()
-                .AddScoped<IAbhaService,AbhaService>()
+                .AddScoped<ISmsNotificationService, SmsNotificationService>()
+                .AddScoped<HipFacilityResolver>()
+                .AddScoped<IPatientProfileService, PatientProfileService>()
+                .AddScoped<IAbhaService, AbhaService>()
                 .AddScoped<LinkPatient>()
                 .AddScoped<ReferenceNumberGenerator>()
                 .AddSingleton(Configuration)
@@ -145,13 +147,13 @@ namespace In.ProjectEKA.HipService
                 .AddSingleton<DataEntryFactory>()
                 .AddSingleton<DataFlowMessageHandler>()
                 .AddSingleton(HttpClient)
-                .AddSingleton<IHealthCheckClient>(_ => new OpenMrsHealthCheckClient(new Dictionary<string, string>
+                .AddSingleton<IHealthCheckClient>(_ => new OpenMrsHealthCheckClient(
+                    new Dictionary<string, string>
                     {
                         // {"OpenMRS-FHIR", Constants.PATH_OPENMRS_FHIR},
                         {"OpenMRS-REST", Constants.PATH_OPENMRS_REST}
                     },
-                    new OpenMrsClient(HttpClient,
-                        Configuration.GetSection(Constants.CONFIG_KEY).Get<OpenMrsConfiguration>())))
+                    new OpenMrsClient(HttpClient, hipConfiguration)))
                 .AddSingleton<IHealthCheckStatus, HealthCheckStatus>()
                 .AddSingleton<HealthChecker>()
                 .AddScoped<IPatientVerification, PatientVerification>()
@@ -159,19 +161,15 @@ namespace In.ProjectEKA.HipService
                 .AddHostedService<MessagingQueueListener>()
                 .AddScoped<IDataFlowRepository, DataFlowRepository>()
                 .AddScoped<IHealthInformationRepository, HealthInformationRepository>()
-                .AddSingleton(Configuration.GetSection("Gateway").Get<GatewayConfiguration>())
+                .AddSingleton(gatewayConfiguration)
                 .AddSingleton(bahmniConfiguration)
-                .AddSingleton(Configuration.GetSection("Cors").Get<CorsConfiguration>())
-                .AddSingleton(GatewaySessionTokenStore.FromConfiguration(
-                    Configuration.GetSection("Gateway").Get<GatewayConfiguration>()))
-                .AddSingleton(new GatewayClient(HttpClient,
-                    Configuration.GetSection("Gateway").Get<GatewayConfiguration>()))
-                .AddScoped<IGatewayClient, GatewayClient>()
-                .AddSingleton(Configuration.GetSection("OpenMrs").Get<OpenMrsConfiguration>())
-                .AddSingleton(new OpenMrsClient(HttpClient,
-                    Configuration.GetSection("OpenMrs").Get<OpenMrsConfiguration>()))
-                .AddSingleton(Configuration.GetSection("Jwt").Get<JwtConfiguration>())
-                .AddSingleton<IOpenMrsClient, OpenMrsClient>()
+                .AddSingleton(corsConfiguration)
+                .AddSingleton(_ => GatewaySessionTokenStore.FromConfiguration(gatewayConfiguration))
+                .AddSingleton<GatewayClient>()
+                .AddSingleton<IGatewayClient>(sp => sp.GetRequiredService<GatewayClient>())
+                .AddSingleton(openMrsConfiguration)
+                .AddSingleton<IOpenMrsClient>(_ => new OpenMrsClient(HttpClient, openMrsConfiguration))
+                .AddSingleton(jwtConfiguration)
                 .AddSingleton<IOpenMrsPatientData, OpenMrsPatientData>()
                 .AddScoped<IUserAuthRepository, UserAuthRepository>()
                 .AddSingleton<ICollectHipService, CollectHipService>()

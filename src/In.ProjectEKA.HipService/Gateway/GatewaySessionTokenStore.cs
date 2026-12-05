@@ -20,16 +20,19 @@ namespace In.ProjectEKA.HipService.Gateway
 
     /// <summary>
     /// Process-wide cache of the ABDM gateway session token.
-    /// One refresh runs at a time; callers that arrive during that refresh wait and then reuse the new token.
+    /// Renews proactively once the current time reaches <c>expiresAtUtc - renewalBuffer</c>
+    /// (configured via <c>SessionTokenRenewalBufferMinutes</c>).
+    /// One refresh runs at a time; callers arriving during a refresh wait and reuse the new token.
     /// </summary>
-    public sealed class GatewaySessionTokenStore
+    public sealed class GatewaySessionTokenStore : IDisposable
     {
         private readonly TimeSpan renewalBuffer;
         private readonly Func<DateTime> clock;
         private readonly SemaphoreSlim gate = new SemaphoreSlim(1, 1);
         private readonly object sync = new object();
         private string authorizationValue;
-        private DateTime refreshAtUtc;
+        private DateTime refreshAtUtc = DateTime.MinValue;
+        private bool disposed;
 
         public GatewaySessionTokenStore(TimeSpan renewalBuffer, Func<DateTime> utcNow = null)
         {
@@ -42,36 +45,55 @@ namespace In.ProjectEKA.HipService.Gateway
             var minutes = configuration?.SessionTokenRenewalBufferMinutes ?? 2;
             if (minutes < 0)
                 minutes = 2;
+
             return new GatewaySessionTokenStore(TimeSpan.FromMinutes(minutes));
         }
 
-        public async Task<string> GetOrCreateAsync(Func<Task<GatewaySessionToken>> fetch)
+        public async Task<string> GetOrCreateAsync(
+            Func<Task<GatewaySessionToken>> fetch,
+            CancellationToken cancellationToken = default)
         {
-            var cached = ReadValidToken();
+            if (fetch == null)
+                throw new ArgumentNullException(nameof(fetch));
+
+            var now = UtcNow();
+            var cached = ReadValidToken(now);
             if (cached != null)
             {
-                Log.Information("Session accessToken is valid and not expired!");
+                Log.Debug("Gateway session accessToken is valid and not expired!");
                 return cached;
             }
 
-            await gate.WaitAsync().ConfigureAwait(false);
+            await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                cached = ReadValidToken();
+                now = UtcNow();
+                cached = ReadValidToken(now);
                 if (cached != null)
+                {
+                    Log.Debug("Gateway session accessToken is valid and not expired!");
                     return cached;
+                }
 
                 var created = await fetch().ConfigureAwait(false);
                 if (created == null || string.IsNullOrEmpty(created.AuthorizationValue))
+                {
+                    // Preserve any existing cached token rather than wiping it on an empty/null response.
+                    Log.Debug("Gateway session accessToken is null or empty!");
                     return null;
+                }
 
                 if (created.ExpiresInSeconds > 0)
                 {
-                    var expiresAtUtc = UtcNow().AddSeconds(created.ExpiresInSeconds);
+                    var fetchCompletedAtUtc = UtcNow();
+                    var expiresAtUtc = fetchCompletedAtUtc.AddSeconds(created.ExpiresInSeconds);
+                    var configuredRenewalBuffer = renewalBuffer;
+                    var computedRefreshAtUtc = expiresAtUtc - configuredRenewalBuffer;
+
                     lock (sync)
                     {
                         authorizationValue = created.AuthorizationValue;
-                        refreshAtUtc = RefreshAt(expiresAtUtc);
+                        refreshAtUtc = computedRefreshAtUtc;
                     }
                 }
 
@@ -83,27 +105,29 @@ namespace In.ProjectEKA.HipService.Gateway
             }
         }
 
-        private string ReadValidToken()
+        public void Dispose()
+        {
+            if (disposed)
+                return;
+
+            disposed = true;
+            lock (sync)
+            {
+                authorizationValue = null;
+                refreshAtUtc = DateTime.MinValue;
+            }
+            gate.Dispose();
+        }
+
+        private string ReadValidToken(DateTime now)
         {
             lock (sync)
             {
-                if (authorizationValue == null || UtcNow() >= refreshAtUtc)
+                if (authorizationValue == null || now >= refreshAtUtc)
                     return null;
+
                 return authorizationValue;
             }
-        }
-
-        private DateTime RefreshAt(DateTime expiresAtUtc)
-        {
-            var lifetime = expiresAtUtc - UtcNow();
-            if (lifetime <= TimeSpan.Zero)
-                return UtcNow();
-
-            var buffer = renewalBuffer;
-            if (buffer >= lifetime)
-                buffer = TimeSpan.FromTicks(lifetime.Ticks / 2);
-
-            return expiresAtUtc - buffer;
         }
 
         private DateTime UtcNow()
