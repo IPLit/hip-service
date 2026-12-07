@@ -71,8 +71,9 @@ namespace In.ProjectEKA.HipService.Patient
             }
 
             Log.Information("endpoint being called: " + path);
-            var response = await openMrsClient.GetAsync(path);
-            var content = await response.Content.ReadAsStringAsync();
+            var response = await openMrsClient.GetAsync(path).ConfigureAwait(false);
+            if (response == null) return;
+            var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             Log.Information(content);
         }
     }

@@ -25,7 +25,7 @@ namespace In.ProjectEKA.HipService.OpenMrs
             {
                 try
                 {
-                    var response = await openMrsClient.GetAsync(entry.Value);
+                    var response = await openMrsClient.GetAsync(entry.Value).ConfigureAwait(false);
                     if (response.StatusCode == HttpStatusCode.OK)
                     {
                         result.Add(entry.Key, "Healthy");

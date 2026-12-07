@@ -78,7 +78,7 @@ namespace In.ProjectEKA.HipService.DataFlow
                 pathForVisit = $"{pathForVisit}?{query.ToString()}";
             }
             Log.Information("VISIT endpoint being called: " + pathForVisit);
-            var response = await openMrsClient.GetAsync(pathForVisit);
+            var response = await openMrsClient.GetAsync(pathForVisit).ConfigureAwait(false);
             if (response == null) return new List<string>();
             var content = await response.Content.ReadAsStringAsync();
             // Log.Information("VISIT endpoint content: " + content);
@@ -136,9 +136,13 @@ namespace In.ProjectEKA.HipService.DataFlow
             }
 
             Log.Information("PROGRAM endpoint being called: " + pathForProgram);
-            var response = await openMrsClient.GetAsync(pathForProgram);
+            var response = await openMrsClient.GetAsync(pathForProgram).ConfigureAwait(false);
             if (response == null) return new List<string>();
-            var content = await response.Content.ReadAsStringAsync();
+            var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (string.IsNullOrEmpty(content)) {
+                Log.Debug("No content found for PROGRAM endpoint, pathForProgram: " + pathForProgram);
+                return new List<string>();
+            }
             var jsonDoc = JsonDocument.Parse(content);
             var root = jsonDoc.RootElement;
             var entries = root.GetProperty(hiTypeToRootElement[hiType]);

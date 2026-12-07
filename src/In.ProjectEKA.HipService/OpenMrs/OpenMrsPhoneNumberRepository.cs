@@ -19,8 +19,8 @@ namespace In.ProjectEKA.HipService.OpenMrs
         {
             var openmrsRestPatientPath = $"{DiscoveryPathConstants.OnRestPatientPath}/{patientReferenceNumber}?v=full";
 
-            var response = await openMrsClient.GetAsync(openmrsRestPatientPath);
-            var content = await response.Content.ReadAsStringAsync();
+            var response = await openMrsClient.GetAsync(openmrsRestPatientPath).ConfigureAwait(false);
+            var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 
             var jsonDoc = JsonDocument.Parse(content);
             var root = jsonDoc.RootElement;

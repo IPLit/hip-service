@@ -26,8 +26,8 @@ namespace In.ProjectEKA.HipService.OpenMrs
                 path = $"{path}?{query}";
             }
             var patients = new List<Patient>();
-            var response = await openMrsClient.GetAsync(path);
-            var content = await response.Content.ReadAsStringAsync();
+            var response = await openMrsClient.GetAsync(path).ConfigureAwait(false);
+            var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             var bundle = new FhirJsonParser().Parse<Bundle>(content);
             bundle.Entry.ForEach(entry =>
             {
@@ -72,8 +72,8 @@ namespace In.ProjectEKA.HipService.OpenMrs
 
         public async Task<Patient> LoadPatientAsync(string patientId) {
             var path = $"{DiscoveryPathConstants.OnPatientPath}/{patientId}";
-            var response = await openMrsClient.GetAsync(path);
-            var content = await response.Content.ReadAsStringAsync();
+            var response = await openMrsClient.GetAsync(path).ConfigureAwait(false);
+            var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             var patient = new FhirJsonParser().Parse<Patient>(content);
             return patient;
         }
@@ -89,8 +89,8 @@ namespace In.ProjectEKA.HipService.OpenMrs
                 path = $"{path}?{query}";
             }
 
-            var response = await openMrsClient.GetAsync(path);
-            var content = await response.Content.ReadAsStringAsync();
+            var response = await openMrsClient.GetAsync(path).ConfigureAwait(false);
+            var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             var bundle = new FhirJsonParser().Parse<Bundle>(content);
 
             return (Patient) bundle.Entry[0].Resource;

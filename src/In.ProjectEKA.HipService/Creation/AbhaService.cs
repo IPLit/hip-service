@@ -71,7 +71,7 @@ namespace In.ProjectEKA.HipService.Creation
             query["state"] = aadhaarDemoAuthRequest.state;
             query["district"] = aadhaarDemoAuthRequest.district;
 
-            var response = await openMrsClient.GetAsync($"{PATH_OPENMRS_LGD_CODE}?{query}");
+            var response = await openMrsClient.GetAsync($"{PATH_OPENMRS_LGD_CODE}?{query}").ConfigureAwait(false);
             if (response.StatusCode == HttpStatusCode.OK)
             {
                 var content = await response.Content.ReadAsStringAsync();

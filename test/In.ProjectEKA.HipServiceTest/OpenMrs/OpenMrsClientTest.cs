@@ -71,7 +71,7 @@ namespace In.ProjectEKA.HipServiceTest.OpenMrs
                 .Verifiable();
 
             //When
-            Func<Task> getAsyncMethod = async () => { await openmrsClient.GetAsync("path/to/resource"); };
+            Func<Task> getAsyncMethod = async () => { await openmrsClient.GetAsync("path/to/resource").ConfigureAwait(false); };
             //Then
             getAsyncMethod.Should().Throw<Exception>();
         }
@@ -113,7 +113,7 @@ namespace In.ProjectEKA.HipServiceTest.OpenMrs
                     .Verifiable();
 
                 //When
-                await openmrsClient.GetAsync(patientDiscoveryPath);
+                await openmrsClient.GetAsync(patientDiscoveryPath).ConfigureAwait(false);
                 wasCalledWithTheRightUri.Should().BeTrue();
         }
 

@@ -31,8 +31,12 @@ namespace In.ProjectEKA.HipService.OpenMrs
                 path = $"{path}?{query}";
             }
 
-            var response = await openMrsClient.GetAsync(path);
-            var content = await response.Content.ReadAsStringAsync();
+            var response = await openMrsClient.GetAsync(path).ConfigureAwait(false);
+            if (response == null) return new List<CareContextRepresentation>();
+            var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (string.IsNullOrEmpty(content)) {
+                return new List<CareContextRepresentation>();
+            }
             var jsonDoc = JsonDocument.Parse(content);
             var root = jsonDoc.RootElement;
             var careContexts = new List<CareContextRepresentation>();

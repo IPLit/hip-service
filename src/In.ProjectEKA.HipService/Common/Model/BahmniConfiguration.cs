@@ -168,7 +168,7 @@ namespace In.ProjectEKA.HipService.Common.Model
             {
                 Log.Information($"GetLocationUuidForVisitAsync: Retrieving location for visit UUID: {visitUuid}");
                 var visitPath = $"ws/rest/v1/visit/{visitUuid}";
-                var visitResponse = await _openMrsClient.GetAsync(visitPath);
+                var visitResponse = await _openMrsClient.GetAsync(visitPath).ConfigureAwait(false);
                 if (visitResponse == null || !visitResponse.IsSuccessStatusCode)
                 {
                     Log.Information($"GetLocationUuidForVisitAsync: Failed to retrieve visit {visitUuid} from OpenMRS. Status: {visitResponse?.StatusCode}");
@@ -203,7 +203,7 @@ namespace In.ProjectEKA.HipService.Common.Model
         {
             Log.Information($"FetchAndCacheLocationDetailsAsync: HFR details not cached for location {locationUuid}. Calling OpenMRS location API");
             var locationPath = $"ws/rest/v1/location/{locationUuid}?v=full";
-            var locationResponse = await _openMrsClient.GetAsync(locationPath);
+            var locationResponse = await _openMrsClient.GetAsync(locationPath).ConfigureAwait(false);
             if (locationResponse == null || !locationResponse.IsSuccessStatusCode)
             {
                 Log.Information($"FetchAndCacheLocationDetailsAsync: Failed to retrieve location {locationUuid} from OpenMRS. Status: {locationResponse?.StatusCode}");
