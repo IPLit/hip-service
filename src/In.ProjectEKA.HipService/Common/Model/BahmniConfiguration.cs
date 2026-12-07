@@ -171,15 +171,20 @@ namespace In.ProjectEKA.HipService.Common.Model
                 var visitResponse = await _openMrsClient.GetAsync(visitPath);
                 if (visitResponse == null || !visitResponse.IsSuccessStatusCode)
                 {
-                    Log.Error($"GetLocationUuidForVisitAsync: Failed to retrieve visit {visitUuid} from OpenMRS. Status: {visitResponse?.StatusCode}");
+                    Log.Information($"GetLocationUuidForVisitAsync: Failed to retrieve visit {visitUuid} from OpenMRS. Status: {visitResponse?.StatusCode}");
                     return null;
                 }
                 var visitContent = await visitResponse.Content.ReadAsStringAsync();
                 var visitJson = JObject.Parse(visitContent);
+                if (visitJson == null || visitJson["voided"].ToString().Equals("true", StringComparison.OrdinalIgnoreCase))
+                {
+                    Log.Information($"GetLocationUuidForVisitAsync: Visit {visitUuid} is voided");
+                    return null;
+                }
                 var locationUuid = visitJson["location"]?["uuid"]?.ToString();
                 if (string.IsNullOrEmpty(locationUuid))
                 {
-                    Log.Error($"GetLocationUuidForVisitAsync: Visit {visitUuid} does not have a location");
+                    Log.Information($"GetLocationUuidForVisitAsync: Visit {visitUuid} does not have a location");
                     return null;
                 }
                 _visitLocationCache.TryAdd(visitUuid, locationUuid);
@@ -188,8 +193,8 @@ namespace In.ProjectEKA.HipService.Common.Model
             }
             catch (Exception ex)
             {
-                Log.Error($"GetLocationUuidForVisitAsync: Failed to retrieve visit {visitUuid} from OpenMRS.");
-                Log.Error($"GetLocationUuidForVisitAsync: Error processing request: {ex.Message}");
+                Log.Information($"GetLocationUuidForVisitAsync: Failed to retrieve visit {visitUuid} from OpenMRS.");
+                Log.Information($"GetLocationUuidForVisitAsync: Error processing request: {ex.Message}");
                 return null;
             }
         }
@@ -201,12 +206,19 @@ namespace In.ProjectEKA.HipService.Common.Model
             var locationResponse = await _openMrsClient.GetAsync(locationPath);
             if (locationResponse == null || !locationResponse.IsSuccessStatusCode)
             {
-                Log.Error($"FetchAndCacheLocationDetailsAsync: Failed to retrieve location {locationUuid} from OpenMRS. Status: {locationResponse?.StatusCode}");
+                Log.Information($"FetchAndCacheLocationDetailsAsync: Failed to retrieve location {locationUuid} from OpenMRS. Status: {locationResponse?.StatusCode}");
                 return new HfrDetails(null, null);
             }
 
             var locationContent = await locationResponse.Content.ReadAsStringAsync();
             var locationJson = JObject.Parse(locationContent);
+            if (locationJson == null || locationJson["voided"].ToString().Equals("true", StringComparison.OrdinalIgnoreCase))
+            {
+                Log.Information($"FetchAndCacheLocationDetailsAsync: Location {locationUuid} is voided, using default HFR details");
+                var defaultHfrId = GetDefaultHfrId();
+                var defaultHfrName = GetDefaultFacilityName();
+                return new HfrDetails(defaultHfrId, defaultHfrName);
+            }
             string hfrId = null;
             string hfrName = null;
             var attributes = locationJson["attributes"] as JArray;

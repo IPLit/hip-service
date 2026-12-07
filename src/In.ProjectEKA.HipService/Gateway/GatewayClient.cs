@@ -95,7 +95,7 @@ namespace In.ProjectEKA.HipService.Gateway
 
                 if (!responseMessage.IsSuccessStatusCode)
                 {
-                    Log.Error(
+                    Log.Information(
                         "Failure in getting the token with status code {StatusCode}. Body: {Body}",
                         responseMessage.StatusCode, response);
                     return null;
@@ -105,7 +105,7 @@ namespace In.ProjectEKA.HipService.Gateway
                 var result = JsonConvert.DeserializeAnonymousType(response, definition);
                 if (result == null || string.IsNullOrEmpty(result.accessToken) || string.IsNullOrEmpty(result.tokenType))
                 {
-                    Log.Error(
+                    Log.Information(
                         "Gateway session response did not include a token. Body: {Body}",
                         response);
                     return null;
@@ -201,12 +201,11 @@ namespace In.ProjectEKA.HipService.Gateway
                             return GatewaySendResult.DuplicateLink;
                         }
 
-                        Log.Error(
+                        Log.Information(
                             "Gateway returned non-success status {@status} for URI {@uri}. Body: {@body}",
                             responseMessage.StatusCode, gatewayUrl, responseBody);
                         return GatewaySendResult.Failure;
                     }
-
                     return GatewaySendResult.Success;
                 }
                 catch (Exception exception)

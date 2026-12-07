@@ -162,7 +162,7 @@ namespace In.ProjectEKA.HipService.Common.Model
             var httpClient = _httpClientFactory.CreateClient();
             var response = await httpClient.GetAsync(_jwtConfiguration.Cert);
 
-            if (!response.IsSuccessStatusCode)
+            if (response == null || !response.IsSuccessStatusCode)
             {
                 return null;
             }
