@@ -12,8 +12,8 @@ namespace In.ProjectEKA.HipService.OpenMrs
     {
         private readonly HttpClient httpClient;
         private readonly OpenMrsConfiguration configuration;
-        private readonly AuthenticationHeaderValue basicAuthHeader;
-        private readonly Uri baseUri;
+        private static AuthenticationHeaderValue basicAuthHeader;
+        private static Uri baseUri;
 
         public OpenMrsClient(HttpClient httpClient, OpenMrsConfiguration openMrsConfiguration)
         {
@@ -35,7 +35,7 @@ namespace In.ProjectEKA.HipService.OpenMrs
             request.Headers.Authorization = basicAuthHeader;
 
             var responseMessage = await httpClient
-                .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, CancellationToken.None)
+                .SendAsync(request)
                 .ConfigureAwait(false);
 
             if (!responseMessage.IsSuccessStatusCode)
@@ -69,7 +69,7 @@ namespace In.ProjectEKA.HipService.OpenMrs
             request.Content = new StringContent(jsonContent ?? string.Empty, Encoding.UTF8, "application/json");
 
             var responseMessage = await httpClient
-                .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, CancellationToken.None)
+                .SendAsync(request)
                 .ConfigureAwait(false);
 
             if (!responseMessage.IsSuccessStatusCode)
