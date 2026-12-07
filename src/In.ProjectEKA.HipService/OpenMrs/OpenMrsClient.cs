@@ -1,9 +1,8 @@
 using System;
-using System.IO;
-using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using In.ProjectEKA.HipService.Logger;
 
@@ -13,60 +12,81 @@ namespace In.ProjectEKA.HipService.OpenMrs
     {
         private readonly HttpClient httpClient;
         private readonly OpenMrsConfiguration configuration;
+        private readonly AuthenticationHeaderValue basicAuthHeader;
+        private readonly Uri baseUri;
+
         public OpenMrsClient(HttpClient httpClient, OpenMrsConfiguration openMrsConfiguration)
         {
-            this.httpClient = httpClient;
-            configuration = openMrsConfiguration;
+            this.httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+            configuration = openMrsConfiguration ?? throw new ArgumentNullException(nameof(openMrsConfiguration));
 
-            SettingUpHeaderAuthorization();
+            var rawCredentials = $"{configuration.Username}:{configuration.Password}";
+            var encodedCredentials = Convert.ToBase64String(Encoding.ASCII.GetBytes(rawCredentials));
+            basicAuthHeader = new AuthenticationHeaderValue("Basic", encodedCredentials);
+
+            var normalizedBase = configuration.Url?.TrimEnd('/') + "/";
+            baseUri = new Uri(normalizedBase, UriKind.Absolute);
         }
 
         public async Task<HttpResponseMessage> GetAsync(string openMrsUrl)
         {
-            var responseMessage = await httpClient.GetAsync(Path.Join(configuration.Url, openMrsUrl));
+            var requestUri = new Uri(baseUri, openMrsUrl?.TrimStart('/'));
+            using var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
+            request.Headers.Authorization = basicAuthHeader;
 
-            Log.Debug(
-                    $"Getting the data from OpenMrs url {responseMessage.RequestMessage.RequestUri}");
+            var responseMessage = await httpClient
+                .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, CancellationToken.None)
+                .ConfigureAwait(false);
+
             if (!responseMessage.IsSuccessStatusCode)
             {
-                if (responseMessage.StatusCode.Equals(HttpStatusCode.BadRequest) || responseMessage.StatusCode.Equals(HttpStatusCode.NotFound))
+                if (responseMessage.StatusCode == System.Net.HttpStatusCode.BadRequest ||
+                    responseMessage.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
-                    // var error = await responseMessage.Content.ReadAsStringAsync();
-                    Log.Information($"Failure in getting the data from OpenMrs url {responseMessage.RequestMessage.RequestUri} with status code {responseMessage.StatusCode}");
+                    Log.Information(
+                        "Failure getting data from OpenMRS {Uri} with status {StatusCode}",
+                        requestUri,
+                        responseMessage.StatusCode);
                 }
-                else {
-                    Log.Error($"Failure in getting the data from OpenMrs url {responseMessage.RequestMessage.RequestUri} with status code {responseMessage.StatusCode}");
+                else
+                {
+                    Log.Error(
+                        "Failure getting data from OpenMRS {Uri} with status {StatusCode}",
+                        requestUri,
+                        responseMessage.StatusCode);
+                    responseMessage.Dispose();
                     throw new OpenMrsConnectionException();
                 }
             }
             return responseMessage;
         }
-        
+
         public async Task<HttpResponseMessage> PostAsync(string openMrsUrl, string jsonContent)
         {
-            var httpContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+            var requestUri = new Uri(baseUri, openMrsUrl?.TrimStart('/'));
+            using var request = new HttpRequestMessage(HttpMethod.Post, requestUri);
+            request.Headers.Authorization = basicAuthHeader;
+            request.Content = new StringContent(jsonContent ?? string.Empty, Encoding.UTF8, "application/json");
 
-            var responseMessage = await httpClient.PostAsync(Path.Join(configuration.Url, openMrsUrl), httpContent);
+            var responseMessage = await httpClient
+                .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, CancellationToken.None)
+                .ConfigureAwait(false);
 
-            Log.Debug(
-                    $"Posting the data with OpenMrs url {responseMessage.RequestMessage.RequestUri}");
             if (!responseMessage.IsSuccessStatusCode)
             {
-                var error = await responseMessage.Content.ReadAsStringAsync();
+                var error = await responseMessage.Content.ReadAsStringAsync().ConfigureAwait(false);
+                if (error.Length > 1024)
+                    error = error.Substring(0, 1024);
+
                 Log.Error(
-                    $"Failure in posting the data into OpenMrs url {responseMessage.RequestMessage.RequestUri} with status code {responseMessage.StatusCode}" +
-                    $" {error}");
+                    "Failure posting data to OpenMRS {Uri} with status {StatusCode}: {Error}",
+                    requestUri,
+                    responseMessage.StatusCode,
+                    error);
+                responseMessage.Dispose();
                 throw new OpenMrsConnectionException();
             }
-
             return responseMessage;
-        }
-
-        private void SettingUpHeaderAuthorization()
-        {
-            var authToken = Encoding.ASCII.GetBytes($"{configuration.Username}:{configuration.Password}");
-            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic",
-                Convert.ToBase64String(authToken));
         }
     }
 }
