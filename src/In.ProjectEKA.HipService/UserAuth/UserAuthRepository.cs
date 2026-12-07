@@ -92,7 +92,7 @@ namespace In.ProjectEKA.HipService.UserAuth
             }
             catch (Exception e)
             {
-                Log.Fatal(e, e.StackTrace);
+                Log.Error(e, e.StackTrace);
                 return Option.None<AuthConfirm>();
             }
         }
@@ -114,7 +114,7 @@ namespace In.ProjectEKA.HipService.UserAuth
             }
             catch (Exception e)
             {
-                Log.Fatal(e, e.StackTrace);
+                Log.Error(e, e.StackTrace);
                 return Option.None<NdhmDemographics>();
             }
         }
@@ -131,7 +131,7 @@ namespace In.ProjectEKA.HipService.UserAuth
             }
             catch (Exception e)
             {
-                Log.Fatal(e, e.StackTrace);
+                Log.Error(e, e.StackTrace);
                 return false;
             }
         }
@@ -200,7 +200,7 @@ namespace In.ProjectEKA.HipService.UserAuth
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return new Tuple<string, Exception>(null, exception);
             }
         }

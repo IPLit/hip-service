@@ -66,7 +66,7 @@ namespace In.ProjectEKA.HipService.DataFlow.Encryptor
             catch (Exception ex)
             {
                 Log.Error(ex.Message);
-                Log.Fatal(ex);
+                Log.Error(ex);
             }
 
             return encryptedString;

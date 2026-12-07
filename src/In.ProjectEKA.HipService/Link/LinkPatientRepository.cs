@@ -48,7 +48,7 @@ namespace In.ProjectEKA.HipService.Link
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return new Tuple<LinkEnquires, Exception>(null, exception);
             }
         }
@@ -179,7 +179,7 @@ namespace In.ProjectEKA.HipService.Link
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return new Tuple<IEnumerable<LinkedAccounts>, Exception>(null, exception);
             }
         }
@@ -208,7 +208,7 @@ namespace In.ProjectEKA.HipService.Link
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return new Tuple<List<string>, Exception>(null, exception);
             }
         }
@@ -255,7 +255,7 @@ namespace In.ProjectEKA.HipService.Link
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return new Tuple<string, Exception>(null, exception);
             }
         }
@@ -277,7 +277,7 @@ namespace In.ProjectEKA.HipService.Link
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return Option.None<InitiatedLinkRequest>();
             }
         }
@@ -305,7 +305,7 @@ namespace In.ProjectEKA.HipService.Link
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return Option.None<CareContextMap>();
             }
         }
@@ -324,7 +324,7 @@ namespace In.ProjectEKA.HipService.Link
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return Option.None<InitiatedLinkRequest>();
             }
         }
@@ -342,7 +342,7 @@ namespace In.ProjectEKA.HipService.Link
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return Option.None<IEnumerable<InitiatedLinkRequest>>();
             }
         }
@@ -360,7 +360,7 @@ namespace In.ProjectEKA.HipService.Link
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return new Tuple<Guid, Exception>(Guid.Empty, exception);
             }
         }
@@ -375,7 +375,7 @@ namespace In.ProjectEKA.HipService.Link
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return false;
             }
         }

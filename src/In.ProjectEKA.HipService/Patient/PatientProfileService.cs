@@ -56,7 +56,7 @@ namespace In.ProjectEKA.HipService.Patient
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return Option.Some(patientQueue.TokenNumber);
             }
         }
@@ -78,7 +78,7 @@ namespace In.ProjectEKA.HipService.Patient
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception.StackTrace);
+                Log.Error(exception, exception.StackTrace);
                 return new List<PatientQueue>();
             }
         }

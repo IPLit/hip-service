@@ -38,7 +38,7 @@ namespace In.ProjectEKA.HipService.OpenMrs
                 catch (Exception exception)
                 {
                     result.Add(entry.Key, "Unhealthy");
-                    Log.Fatal(exception, exception.StackTrace);
+                    Log.Error(exception, exception.StackTrace);
                 }
             }
 

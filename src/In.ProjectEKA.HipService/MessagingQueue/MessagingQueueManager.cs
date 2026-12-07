@@ -34,7 +34,7 @@ namespace In.ProjectEKA.HipService.MessagingQueue
             }
             catch (Exception exception)
             {
-                Log.Fatal(exception, exception);
+                Log.Error(exception, exception);
             }
             finally
             {
