@@ -176,7 +176,7 @@ namespace In.ProjectEKA.HipService.Common.Model
                 }
                 var visitContent = await visitResponse.Content.ReadAsStringAsync();
                 var visitJson = JObject.Parse(visitContent);
-                if (visitJson == null || visitJson["voided"].ToString().Equals("true", StringComparison.OrdinalIgnoreCase))
+                if (visitJson == null || IsTrue(visitJson["voided"]))
                 {
                     Log.Information($"GetLocationUuidForVisitAsync: Visit {visitUuid} is voided");
                     return null;
@@ -212,9 +212,9 @@ namespace In.ProjectEKA.HipService.Common.Model
 
             var locationContent = await locationResponse.Content.ReadAsStringAsync();
             var locationJson = JObject.Parse(locationContent);
-            if (locationJson == null || locationJson["voided"].ToString().Equals("true", StringComparison.OrdinalIgnoreCase))
+            if (locationJson == null || IsTrue(locationJson["retired"]))
             {
-                Log.Information($"FetchAndCacheLocationDetailsAsync: Location {locationUuid} is voided, using default HFR details");
+                Log.Information($"FetchAndCacheLocationDetailsAsync: Location {locationUuid} is retired, using default HFR details");
                 var defaultHfrId = GetDefaultHfrId();
                 var defaultHfrName = GetDefaultFacilityName();
                 return new HfrDetails(defaultHfrId, defaultHfrName);
@@ -265,6 +265,13 @@ namespace In.ProjectEKA.HipService.Common.Model
                 Log.Information($"FetchAndCacheLocationDetailsAsync: Stored HFR name {hfrName} for location UUID {locationUuid}");
             }
             return new HfrDetails(hfrId, hfrName);
+        }
+
+        private static bool IsTrue(JToken token)
+        {
+            return token != null &&
+                   token.Type != JTokenType.Null &&
+                   token.ToString().Equals("true", StringComparison.OrdinalIgnoreCase);
         }
 
         private HfrDetails CacheDefaultHfrDetails(string locationUuid)
