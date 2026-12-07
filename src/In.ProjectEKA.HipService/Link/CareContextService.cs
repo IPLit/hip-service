@@ -190,7 +190,7 @@ namespace In.ProjectEKA.HipService.Link
             var (gatewayNotificationContextRepresentation, error) =
                 await NotificationContextResponse(newContextRequest, context).ConfigureAwait(false);
             if (error != null)
-                Log.Error("Notify for Care Context failed with error: {@Error}", error);
+                Log.Information("Notify for Care Context failed with error: {@Error}", error);
             
             var cmSuffix = gatewayConfiguration.CmSuffix;
             // Extract visit UUID from care context reference

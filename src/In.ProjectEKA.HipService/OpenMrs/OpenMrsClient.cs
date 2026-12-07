@@ -32,7 +32,7 @@ namespace In.ProjectEKA.HipService.OpenMrs
                 if (responseMessage.StatusCode.Equals(HttpStatusCode.BadRequest) || responseMessage.StatusCode.Equals(HttpStatusCode.NotFound))
                 {
                     // var error = await responseMessage.Content.ReadAsStringAsync();
-                    Log.Error($"Failure in getting the data from OpenMrs url {responseMessage.RequestMessage.RequestUri} with status code {responseMessage.StatusCode}");
+                    Log.Information($"Failure in getting the data from OpenMrs url {responseMessage.RequestMessage.RequestUri} with status code {responseMessage.StatusCode}");
                 }
                 else {
                     Log.Error($"Failure in getting the data from OpenMrs url {responseMessage.RequestMessage.RequestUri} with status code {responseMessage.StatusCode}");

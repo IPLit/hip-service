@@ -112,8 +112,7 @@ namespace In.ProjectEKA.HipService.Gateway
                 }
 
                 var tokenType = char.ToUpper(result.tokenType[0]) + result.tokenType.Substring(1);
-                // Logged at Error so it is kept with the session-failure logs. The collected log stream drops Information.
-                Log.Error(
+                Log.Information(
                     "Obtained gateway session token. ExpiresInSeconds: {ExpiresInSeconds}",
                     result.expiresIn);
                 return new GatewaySessionToken($"{tokenType} {result.accessToken}", result.expiresIn);
@@ -175,7 +174,7 @@ namespace In.ProjectEKA.HipService.Gateway
                 var token = await Authenticate(correlationId).ConfigureAwait(false);
                 if (!token.HasValue)
                 {
-                    Log.Error("Failed to obtain gateway access token; skipping request to {GatewayUrl}", gatewayUrl);
+                    Log.Information("Failed to obtain gateway access token; skipping request to {GatewayUrl}", gatewayUrl);
                     return GatewaySendResult.Failure;
                 }
 
