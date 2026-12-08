@@ -61,48 +61,69 @@ namespace In.ProjectEKA.HipService.Link
             {
                 var (careContexts, exception) =
                     await linkPatientRepository.GetLinkedCareContextsOfPatient(newContextRequest.PatientReferenceNumber);
+                if (exception != null)
+                {
+                    Log.Information("Failed to load linked care contexts for patient {PatientReferenceNumber}",
+                        newContextRequest.PatientReferenceNumber);
+                }
                 var contextsToLink = new List<CareContextRepresentation>();
                 foreach (var context in newContextRequest.CareContexts)
                 {
-                    Log.Information("Processing care context for patient: " + newContextRequest.PatientReferenceNumber);
-                    Log.Information($"context.ReferenceNumber: {context.ReferenceNumber} context.display: {context.Display}");
-                    if (careContexts != null && careContextService.IsLinkedContext(careContexts, context.ReferenceNumber))
+                    try
                     {
-                        await careContextService.CallNotifyContext(newContextRequest, context);
-                        continue;
-                    }
+                        Log.Information("Processing care context for patient: " + newContextRequest.PatientReferenceNumber);
+                        Log.Information($"context.ReferenceNumber: {context.ReferenceNumber} context.display: {context.Display}");
+                        if (careContexts != null && careContextService.IsLinkedContext(careContexts, context.ReferenceNumber))
+                        {
+                            await careContextService.CallNotifyContext(newContextRequest, context);
+                            continue;
+                        }
 
-                    var visitUuid = context.ReferenceNumber!=null && context.ReferenceNumber.Split(":").Length >= 2
-                        ? context.ReferenceNumber.Split(":")[1] : null;
-                    if (!string.IsNullOrEmpty(visitUuid) && (hipFacilityResolver != null || bahmniConfiguration != null))
-                    {
-                        var hfrDetails = hipFacilityResolver != null
-                            ? await hipFacilityResolver.Resolve(newContextRequest.HealthId, visitUuid).ConfigureAwait(false)
-                            : await bahmniConfiguration.GetHfrDetailsByVisitUuid(visitUuid).ConfigureAwait(false);
-                        var hipId = hfrDetails?.HfrId;
-                        if (string.IsNullOrEmpty(hipId) && bahmniConfiguration != null)
-                            hipId = bahmniConfiguration.GetDefaultHfrId();
-                        Log.Information($"PassContext: HFR ID {hipId} for visit UUID {visitUuid}");
+                        var visitUuid = context.ReferenceNumber!=null && context.ReferenceNumber.Split(":").Length >= 2
+                            ? context.ReferenceNumber.Split(":")[1] : null;
+                        if (!string.IsNullOrEmpty(visitUuid) && (hipFacilityResolver != null || bahmniConfiguration != null))
+                        {
+                            var hfrDetails = hipFacilityResolver != null
+                                ? await hipFacilityResolver.Resolve(newContextRequest.HealthId, visitUuid).ConfigureAwait(false)
+                                : await bahmniConfiguration.GetHfrDetailsByVisitUuid(visitUuid).ConfigureAwait(false);
+                            var hipId = hfrDetails?.HfrId;
+                            if (string.IsNullOrEmpty(hipId) && bahmniConfiguration != null)
+                                hipId = bahmniConfiguration.GetDefaultHfrId();
+                            Log.Information($"PassContext: HFR ID {hipId} for visit UUID {visitUuid}");
+                        }
+                        contextsToLink.Add(context);
                     }
-                    contextsToLink.Add(context);
+                    catch (Exception contextException)
+                    {
+                        Log.Error("PassContext failed for patient {PatientReferenceNumber} and care context {CareContextReference}",
+                            newContextRequest.PatientReferenceNumber, context?.ReferenceNumber);
+                    }
                 }
 
                 if (contextsToLink.Count > 0)
                 {
-                    var addRequest = contextsToLink.Count == newContextRequest.CareContexts.Count
-                        ? newContextRequest
-                        : new NewContextRequest(
-                            newContextRequest.PatientReferenceNumber,
-                            newContextRequest.PatientName,
-                            contextsToLink,
-                            newContextRequest.HealthId);
-                    await careContextService.CallAddContext(addRequest).ConfigureAwait(false);
+                    try
+                    {
+                        var addRequest = contextsToLink.Count == newContextRequest.CareContexts.Count
+                            ? newContextRequest
+                            : new NewContextRequest(
+                                newContextRequest.PatientReferenceNumber,
+                                newContextRequest.PatientName,
+                                contextsToLink,
+                                newContextRequest.HealthId);
+                        await careContextService.CallAddContext(addRequest).ConfigureAwait(false);
+                    }
+                    catch (Exception addException)
+                    {
+                        Log.Error("PassContext add-context failed for patient {PatientReferenceNumber}",
+                            newContextRequest.PatientReferenceNumber);
+                    }
                 }
                 return StatusCode(StatusCodes.Status200OK);
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "PassContext failed for patient {PatientReferenceNumber}",
+                Log.Error("PassContext failed for patient {PatientReferenceNumber}",
                     newContextRequest?.PatientReferenceNumber);
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }

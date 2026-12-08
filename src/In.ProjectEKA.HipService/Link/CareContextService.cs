@@ -187,20 +187,20 @@ namespace In.ProjectEKA.HipService.Link
 
         public async Task CallNotifyContext(NewContextRequest newContextRequest, CareContextRepresentation context)
         {
-            var (gatewayNotificationContextRepresentation, error) =
-                await NotificationContextResponse(newContextRequest, context).ConfigureAwait(false);
-            if (error != null)
-                Log.Information("Notify for Care Context failed with error: {@Error}", error);
-            
-            var cmSuffix = gatewayConfiguration.CmSuffix;
-            // Extract visit UUID from care context reference
-            var visitUuid = bahmniConfiguration.ExtractVisitUuidFromReference(context.ReferenceNumber);
-            var hfrDetails = await ResolveHip(newContextRequest.HealthId, visitUuid).ConfigureAwait(false);
-            var hipId = hfrDetails?.HfrId;
-            if (string.IsNullOrEmpty(hipId))
-                hipId = bahmniConfiguration.GetDefaultHfrId();
             try
             {
+                var (gatewayNotificationContextRepresentation, error) =
+                    await NotificationContextResponse(newContextRequest, context).ConfigureAwait(false);
+                if (error != null)
+                    Log.Information("Notify for Care Context failed with error: {@Error}", error);
+
+                var cmSuffix = gatewayConfiguration.CmSuffix;
+                // Extract visit UUID from care context reference
+                var visitUuid = bahmniConfiguration.ExtractVisitUuidFromReference(context.ReferenceNumber);
+                var hfrDetails = await ResolveHip(newContextRequest.HealthId, visitUuid).ConfigureAwait(false);
+                var hipId = hfrDetails?.HfrId;
+                if (string.IsNullOrEmpty(hipId))
+                    hipId = bahmniConfiguration.GetDefaultHfrId();
                 await EnsureDemographics(newContextRequest.HealthId, newContextRequest.PatientReferenceNumber,
                     newContextRequest.PatientName).ConfigureAwait(false);
                 await SetAccessToken(newContextRequest.HealthId, hipId).ConfigureAwait(false);
@@ -208,9 +208,9 @@ namespace In.ProjectEKA.HipService.Link
                 if (!UserAuthMap.HealthIdToAccessToken.TryGetValue(compositeKey, out var linkToken)
                     || string.IsNullOrEmpty(linkToken))
                 {
-                    Log.Error("Unable to get link token for healthId: {healthId} and hipId: {hipId}",
-                        newContextRequest.HealthId, hipId);
-                    throw new Exception("Unable to get link token");
+                    Log.Error("Unable to get link token for healthId: {healthId} and hipId: {hipId}. Skipping care context notification for patient {PatientReferenceNumber} and care context {CareContextReference}",
+                        newContextRequest.HealthId, hipId, newContextRequest.PatientReferenceNumber, context.ReferenceNumber);
+                    return;
                 }
                 UserAuthMap.UpdateHealthIdToLatestVisitUuid(newContextRequest.HealthId, visitUuid);
                 Log.Information(
@@ -220,51 +220,58 @@ namespace In.ProjectEKA.HipService.Link
                     gatewayNotificationContextRepresentation,
                     cmSuffix, Guid.NewGuid().ToString(), hipId:hipId, linkToken:linkToken, requestId: Guid.NewGuid().ToString());
                 if (!sent.Succeeded)
-                    throw new Exception("Failed to send care context notification to gateway");
+                {
+                    Log.Information(
+                        "Failed to send care context notification to gateway for patient {PatientReferenceNumber} and care context {CareContextReference}",
+                        newContextRequest.PatientReferenceNumber, context.ReferenceNumber);
+                }
             }
             catch (Exception exception)
             {
-                Log.Error("Error happened for notification-care context request", exception);
+                Log.Error("Error happened for notification-care context request for patient {PatientReferenceNumber} and care context {CareContextReference}",
+                    newContextRequest?.PatientReferenceNumber, context?.ReferenceNumber);
             }
         }
 
         public async Task CallAddContext(NewContextRequest newContextRequest)
         {
-            var abhaAddress = newContextRequest.HealthId.Trim();
-            // Extract visit UUID from first care context (if available)
-            var visitUuid = newContextRequest.CareContexts?.First() != null 
-                ? bahmniConfiguration.ExtractVisitUuidFromReference(newContextRequest.CareContexts.First().ReferenceNumber)
-                : null;
-            UserAuthMap.UpdateHealthIdToLatestVisitUuid(abhaAddress, visitUuid);
-            // Seed phone→healthId early so concurrent SMS notify can resolve facility without racing SetAccessToken.
-            var demographics = (await userAuthRepository.GetDemographics(abhaAddress).ConfigureAwait(false)).ValueOrDefault();
-            if (demographics != null)
-                UserAuthMap.UpdateHealthIdToPhoneNumber(demographics.PhoneNumber, abhaAddress);
-            var hfrDetails = await ResolveHip(abhaAddress, visitUuid).ConfigureAwait(false);
-            var hipId = hfrDetails?.HfrId;
-            if (string.IsNullOrEmpty(hipId))
-                hipId = bahmniConfiguration.GetDefaultHfrId();
-            await EnsureDemographics(abhaAddress, newContextRequest.PatientReferenceNumber,
-                newContextRequest.PatientName).ConfigureAwait(false);
-            await SetAccessToken(abhaAddress, hipId).ConfigureAwait(false);
-            var compositeKey = abhaAddress + COMPOSITE_AUTH_KEY_SEPARATOR + hipId;
-            if (!UserAuthMap.HealthIdToAccessToken.TryGetValue(compositeKey, out var linkToken)
-                || string.IsNullOrEmpty(linkToken))
-            {
-                Log.Error("Unable to get link token: {linkToken} for healthId: {healthId} and hipId: {hipId}", linkToken, abhaAddress, hipId);
-                throw new Exception("Unable to get link token");
-            }
-            var cmSuffix = gatewayConfiguration.CmSuffix;
-            var requestId = Guid.NewGuid();
-            var (gatewayAddContextsRequestRepresentation, error) =
-                await AddContextsResponse(newContextRequest, cmSuffix, requestId);
-            if (error != null)
-            {
-                Log.Error("Linking Care Context failed with error: {@Error}", error);
-                return;
-            }
             try
             {
+                var abhaAddress = newContextRequest.HealthId.Trim();
+                // Extract visit UUID from first care context (if available)
+                var visitUuid = newContextRequest.CareContexts?.First() != null
+                    ? bahmniConfiguration.ExtractVisitUuidFromReference(newContextRequest.CareContexts.First().ReferenceNumber)
+                    : null;
+                UserAuthMap.UpdateHealthIdToLatestVisitUuid(abhaAddress, visitUuid);
+                // Seed phone→healthId early so concurrent SMS notify can resolve facility without racing SetAccessToken.
+                var demographics = (await userAuthRepository.GetDemographics(abhaAddress).ConfigureAwait(false)).ValueOrDefault();
+                if (demographics != null)
+                    UserAuthMap.UpdateHealthIdToPhoneNumber(demographics.PhoneNumber, abhaAddress);
+                var hfrDetails = await ResolveHip(abhaAddress, visitUuid).ConfigureAwait(false);
+                var hipId = hfrDetails?.HfrId;
+                if (string.IsNullOrEmpty(hipId))
+                    hipId = bahmniConfiguration.GetDefaultHfrId();
+                await EnsureDemographics(abhaAddress, newContextRequest.PatientReferenceNumber,
+                    newContextRequest.PatientName).ConfigureAwait(false);
+                await SetAccessToken(abhaAddress, hipId).ConfigureAwait(false);
+                var compositeKey = abhaAddress + COMPOSITE_AUTH_KEY_SEPARATOR + hipId;
+                if (!UserAuthMap.HealthIdToAccessToken.TryGetValue(compositeKey, out var linkToken)
+                    || string.IsNullOrEmpty(linkToken))
+                {
+                    Log.Error(
+                        "Unable to get link token: {linkToken} for healthId: {healthId} and hipId: {hipId}. Skipping add-care context for patient {PatientReferenceNumber}",
+                        linkToken, abhaAddress, hipId, newContextRequest.PatientReferenceNumber);
+                    return;
+                }
+                var cmSuffix = gatewayConfiguration.CmSuffix;
+                var requestId = Guid.NewGuid();
+                var (gatewayAddContextsRequestRepresentation, error) =
+                    await AddContextsResponse(newContextRequest, cmSuffix, requestId);
+                if (error != null)
+                {
+                    Log.Error("Linking Care Context failed with error: {@Error}", error);
+                    return;
+                }
                 Log.Information(
                     "Request for add-context to gateway: {@GatewayResponse}",
                     gatewayAddContextsRequestRepresentation.dump(gatewayAddContextsRequestRepresentation));
@@ -283,12 +290,18 @@ namespace In.ProjectEKA.HipService.Link
                 }
 
                 if (!sent.Succeeded)
-                    throw new Exception("Failed to send add-care context request to gateway");
+                {
+                    Log.Information(
+                        "Failed to send add-care context request to gateway for patient {PatientReferenceNumber}",
+                        newContextRequest.PatientReferenceNumber);
+                    return;
+                }
                 await RememberLinkedCareContexts(newContextRequest, requestId.ToString()).ConfigureAwait(false);
             }
             catch (Exception exception)
             {
-                Log.Error("Error happened for add-care context request", exception);
+                Log.Error("Error happened for add-care context request for patient {PatientReferenceNumber}",
+                    newContextRequest?.PatientReferenceNumber);
             }
         }
 

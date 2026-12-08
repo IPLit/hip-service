@@ -6,6 +6,8 @@ using In.ProjectEKA.HipService.Gateway;
 using In.ProjectEKA.HipService.Link;
 using In.ProjectEKA.HipService.Link.Model;
 using In.ProjectEKA.HipService.UserAuth.Model;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
@@ -166,6 +168,51 @@ namespace In.ProjectEKA.HipServiceTest.Link
             careContextService.Verify(a => a.CallAddContext(newContextRequest), Times.Once);
             careContextService.Verify(a => a.CallNotifyContext(
                 It.IsAny<NewContextRequest>(), It.IsAny<CareContextRepresentation>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task ContinuesWithRemainingContextsWhenNotifyFails()
+        {
+            var linked = new CareContextRepresentation("visit-linked", "OPD");
+            var unlinked = new CareContextRepresentation("visit-new", "IPD");
+            var newContextRequest = new NewContextRequest("GAN204041", "some",
+                new List<CareContextRepresentation> { linked, unlinked }, "hinapatel@sbx");
+
+            linkPatientRepository.Setup(e => e.GetLinkedCareContextsOfPatient(newContextRequest.PatientReferenceNumber))
+                .ReturnsAsync(new Tuple<List<string>, Exception>(new List<string> { "visit-linked" }, null));
+            careContextService.Setup(e => e.IsLinkedContext(It.IsAny<List<string>>(), linked.ReferenceNumber))
+                .Returns(true);
+            careContextService.Setup(e => e.CallNotifyContext(newContextRequest, linked))
+                .ThrowsAsync(new InvalidOperationException("notify failed"));
+
+            var result = await careContextController.PassContext(newContextRequest);
+
+            var status = Assert.IsType<StatusCodeResult>(result);
+            Assert.Equal(StatusCodes.Status200OK, status.StatusCode);
+            careContextService.Verify(a => a.CallAddContext(It.Is<NewContextRequest>(request =>
+                request.CareContexts.Count == 1 &&
+                request.CareContexts[0].ReferenceNumber == unlinked.ReferenceNumber)), Times.Once);
+        }
+
+        [Fact]
+        public async Task ReturnsOkWhenAddContextFails()
+        {
+            var careContexts = new List<CareContextRepresentation>
+            {
+                new CareContextRepresentation("visit-1", "OPD")
+            };
+            var newContextRequest = new NewContextRequest("GAN204041", "some",
+                careContexts, "hinapatel@sbx");
+
+            linkPatientRepository.Setup(e => e.GetLinkedCareContextsOfPatient(newContextRequest.PatientReferenceNumber))
+                .ReturnsAsync(new Tuple<List<string>, Exception>(null, null));
+            careContextService.Setup(e => e.CallAddContext(It.IsAny<NewContextRequest>()))
+                .ThrowsAsync(new InvalidOperationException("add failed"));
+
+            var result = await careContextController.PassContext(newContextRequest);
+
+            var status = Assert.IsType<StatusCodeResult>(result);
+            Assert.Equal(StatusCodes.Status200OK, status.StatusCode);
         }
     }
 }
