@@ -1,6 +1,7 @@
 namespace In.ProjectEKA.HipService.Logger
 {
     using System;
+    using System.Collections.Generic;
     using Serilog.Events;
 
     public static class Log
@@ -73,7 +74,11 @@ namespace In.ProjectEKA.HipService.Logger
                     return;
                 }
 
-                logger.Write(new LogEvent(DateTimeOffset.Now, level, exception, parsedTemplate, boundProperties));
+                var properties = new List<LogEventProperty>(boundProperties);
+                if (level >= LogEventLevel.Error)
+                    properties.AddRange(ErrorSourceLocation.Capture());
+
+                logger.Write(new LogEvent(DateTimeOffset.Now, level, exception, parsedTemplate, properties));
             }
             catch (Exception loggingFailure)
             {

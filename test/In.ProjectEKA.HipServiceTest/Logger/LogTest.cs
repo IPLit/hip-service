@@ -29,6 +29,31 @@ namespace In.ProjectEKA.HipServiceTest.Logger
                 Assert.Same(exception, logEvent.Exception);
                 Assert.Equal("GAN204041", Scalar(logEvent, "PatientReferenceNumber"));
                 Assert.Equal("visit-1", Scalar(logEvent, "CareContextReference"));
+                Assert.Equal("LogTest.cs", Scalar(logEvent, "SourceFile"));
+                var line = Assert.IsType<ScalarValue>(logEvent.Properties["SourceLine"]);
+                Assert.True(Assert.IsType<int>(line.Value) > 0);
+            }
+            finally
+            {
+                Serilog.Log.Logger = previous;
+                testLogger.Dispose();
+            }
+        }
+
+        [Fact]
+        public void InformationDoesNotCaptureSourceLocation()
+        {
+            var sink = new CollectingSink();
+            var previous = Serilog.Log.Logger;
+            var testLogger = new LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Sink(sink).CreateLogger();
+            Serilog.Log.Logger = testLogger;
+            try
+            {
+                HipLog.Information("Request {RequestId} received.", "req-1");
+
+                var logEvent = Assert.Single(sink.Events);
+                Assert.False(logEvent.Properties.ContainsKey("SourceFile"));
+                Assert.False(logEvent.Properties.ContainsKey("SourceLine"));
             }
             finally
             {

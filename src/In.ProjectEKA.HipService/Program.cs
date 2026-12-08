@@ -42,6 +42,7 @@
         {
             return new LoggerConfiguration()
                 .Enrich.FromLogContext()
+                .Enrich.With(new Logger.ErrorSourceLocationEnricher())
                 .Enrich.WithExceptionDetails()
                 .Enrich.WithMachineName()
                 .Enrich.WithProperty("Environment", Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"))
