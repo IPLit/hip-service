@@ -193,8 +193,8 @@ namespace In.ProjectEKA.HipService.Common.Model
             }
             catch (Exception ex)
             {
-                Log.Information($"GetLocationUuidForVisitAsync: Failed to retrieve visit {visitUuid} from OpenMRS.");
-                Log.Information($"GetLocationUuidForVisitAsync: Error processing request: {ex.Message}");
+                Log.Warn($"GetLocationUuidForVisitAsync: Failed to retrieve visit {visitUuid} from OpenMRS.");
+                Log.Warn($"GetLocationUuidForVisitAsync: Error processing request: {ex.Message}");
                 return null;
             }
         }

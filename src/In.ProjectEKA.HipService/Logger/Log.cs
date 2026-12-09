@@ -11,6 +11,11 @@ namespace In.ProjectEKA.HipService.Logger
             Write(LogEventLevel.Information, null, format, arg);
         }
 
+        public static void Warn(string format, params object[] arg)
+        {
+            Write(LogEventLevel.Warning, null, format, arg);
+        }
+
         public static void Debug(string format, params object[] arg)
         {
             Write(LogEventLevel.Debug, null, format, arg);
@@ -18,12 +23,12 @@ namespace In.ProjectEKA.HipService.Logger
 
         public static void Error(string format, params object[] arg)
         {
-            Write(LogEventLevel.Error, null, format, arg);
+            Write(LogEventLevel.Warning, null, format, arg);
         }
 
         public static void Error(Exception exception, string format, params object[] arg)
         {
-            Write(LogEventLevel.Error, exception, format, arg);
+            Write(LogEventLevel.Warning, exception, format, arg);
         }
 
         public static void Error(params object[] arg)
@@ -31,11 +36,11 @@ namespace In.ProjectEKA.HipService.Logger
             if (arg != null && arg.Length > 0 && arg[0] is Exception exception)
             {
                 var detail = arg.Length > 1 ? arg[1] : exception.Message;
-                Write(LogEventLevel.Error, exception, LogTemplate.ExceptionTemplate, new object[] { detail });
+                Write(LogEventLevel.Warning, exception, LogTemplate.ExceptionTemplate, new object[] { detail });
                 return;
             }
 
-            Write(LogEventLevel.Error, null, LogTemplate.ErrorTemplate, arg);
+            Write(LogEventLevel.Warning, null, LogTemplate.ErrorTemplate, arg);
         }
 
         public static void Fatal(Exception exception, string format, params object[] arg)
@@ -75,7 +80,7 @@ namespace In.ProjectEKA.HipService.Logger
                 }
 
                 var properties = new List<LogEventProperty>(boundProperties);
-                if (level >= LogEventLevel.Error)
+                if (level >= LogEventLevel.Warning)
                     properties.AddRange(ErrorSourceLocation.Capture());
 
                 logger.Write(new LogEvent(DateTimeOffset.Now, level, exception, parsedTemplate, properties));
