@@ -52,14 +52,14 @@ namespace In.ProjectEKA.HipService.Creation
                         var createAbhaResponse = JsonConvert.DeserializeObject<ABHAProfile>(responseContent);
                         return createAbhaResponse;
                     }
-                    logger.LogError(LogEvents.Creation, "Error happened for ABHA patient profile with error response " + responseContent);
+                    logger.LogWarning(LogEvents.Creation, "Error happened for ABHA patient profile with error response " + responseContent);
                     return null;
                 }
                 
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for ABHA patient profile");
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for ABHA patient profile");
                 
             }
             return null;

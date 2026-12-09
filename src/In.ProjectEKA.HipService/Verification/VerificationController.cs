@@ -78,7 +78,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
                                                                    "verification request otp" + exception.StackTrace);
             }
             
@@ -123,7 +123,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
                                                                    "verification verify otp" + exception.StackTrace);
             }
 
@@ -153,14 +153,14 @@ namespace In.ProjectEKA.HipService.Verification
                         return Ok(abhaProfileResponse);
                     }
 
-                    logger.LogError(LogEvents.Creation, "Error happened for ABHA patient profile with error response" +
+                    logger.LogWarning(LogEvents.Creation, "Error happened for ABHA patient profile with error response" +
                                                          responseContent);
                     return StatusCode((int)response.StatusCode, responseContent);
                 }
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for ABHA patient profile");
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for ABHA patient profile");
             }
 
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -188,14 +188,14 @@ namespace In.ProjectEKA.HipService.Verification
                         return Ok();
                     }
 
-                    logger.LogError(LogEvents.Creation, "Error happened for verify ABHA account with error response" +
+                    logger.LogWarning(LogEvents.Creation, "Error happened for verify ABHA account with error response" +
                                                          responseContent);
                     return StatusCode((int)response.StatusCode, responseContent);
                 }
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for verify ABHA account");
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for verify ABHA account");
             }
 
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -229,7 +229,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
                                                                    "search Abha Address request" + exception.StackTrace);
             }
             
@@ -268,7 +268,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
                                                                    "verification request otp" + exception.StackTrace);
             }
             
@@ -314,7 +314,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
                                                                    "verification verify otp" + exception.StackTrace);
             }
 
@@ -341,14 +341,14 @@ namespace In.ProjectEKA.HipService.Verification
                         return Ok(abhaAddressProfileResponse);
                     }
 
-                    logger.LogError(LogEvents.Creation, "Error happened for ABHA patient profile with error response" +
+                    logger.LogWarning(LogEvents.Creation, "Error happened for ABHA patient profile with error response" +
                                                         responseContent);
                     return StatusCode((int)response.StatusCode, responseContent);
                 }
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for ABHA patient profile");
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for ABHA patient profile");
             }
 
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -373,7 +373,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for Abha-card generation");
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for Abha-card generation");
             }
 
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -412,7 +412,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
                                                                    "auth init request" + exception.StackTrace);
             }
             
@@ -449,7 +449,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
                                                                    "otp verify  request" + exception.StackTrace);
             }
             
@@ -483,7 +483,7 @@ namespace In.ProjectEKA.HipService.Verification
         //     }
         //     catch (Exception exception)
         //     {
-        //         logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+        //         logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
         //                                                        "create default phr address request" + exception.StackTrace);
         //     }
         //     
@@ -516,7 +516,7 @@ namespace In.ProjectEKA.HipService.Verification
         //     }
         //     catch (Exception exception)
         //     {
-        //         logger.LogError(LogEvents.Creation, exception, "Error happened for create ABHA Address");
+        //         logger.LogWarning(LogEvents.Creation, exception, "Error happened for create ABHA Address");
         //         
         //     }
         //     
@@ -553,7 +553,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
                                                                    "generate mobile otp request" + exception.StackTrace);
             }
             
@@ -593,7 +593,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
                                                                    "verify mobile otp request" + exception.StackTrace);
             }
 
@@ -634,7 +634,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Verification, exception, "Error happened for " +
                                                                    "get authorized token request" + exception.StackTrace);
             }
 
@@ -712,7 +712,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception,
+                logger.LogWarning(LogEvents.Verification, exception,
                     "Error in search ABHA by mobile: " + exception.StackTrace);
             }
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -762,7 +762,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception,
+                logger.LogWarning(LogEvents.Verification, exception,
                     "Error in profile login request OTP: " + exception.StackTrace);
             }
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -828,13 +828,13 @@ namespace In.ProjectEKA.HipService.Verification
                             //         ABHAProfileResponse abhaProfileResponse = JsonConvert.DeserializeObject<ABHAProfileResponse>(responseContentAbha);
                             //         return Ok(abhaProfileResponse);
                             //     }
-                            //     logger.LogError(LogEvents.Verification, "Error happened for ABHA patient profile with error response " +
+                            //     logger.LogWarning(LogEvents.Verification, "Error happened for ABHA patient profile with error response " +
                             //                                         responseContentAbha);
                             //     return StatusCode((int)response.StatusCode, responseContentAbha);
                             // }
                         }
                     }
-                    logger.LogError(LogEvents.Verification, "Profile login verify failed at gateway: correlationId: {CorrelationId}, responseContent: {ResponseContent}",
+                    logger.LogWarning(LogEvents.Verification, "Profile login verify failed at gateway: correlationId: {CorrelationId}, responseContent: {ResponseContent}",
                         correlationId, responseContent);
                     return StatusCode((int)response.StatusCode, responseContent);
                 }
@@ -845,7 +845,7 @@ namespace In.ProjectEKA.HipService.Verification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Verification, exception,
+                logger.LogWarning(LogEvents.Verification, exception,
                     "Error in profile login verify: " + exception.StackTrace);
             }
             return StatusCode(StatusCodes.Status500InternalServerError);

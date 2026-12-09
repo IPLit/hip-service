@@ -72,7 +72,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.LinkingPhr, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.LinkingPhr, exception, "Error happened for " +
                                                                "phr-address search init" + exception.StackTrace);
             }
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -108,7 +108,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.LinkingPhr, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.LinkingPhr, exception, "Error happened for " +
                                                                "phr-address pre verification" + exception.StackTrace);
             }
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -144,7 +144,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.LinkingPhr, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.LinkingPhr, exception, "Error happened for " +
                                                                "phr-address user token to gateway" + exception.StackTrace);
             }
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -179,7 +179,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.LinkingPhr, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.LinkingPhr, exception, "Error happened for " +
                                                                "link phr-address to gateway" + exception.StackTrace);
             }
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -213,7 +213,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.LinkingPhr, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.LinkingPhr, exception, "Error happened for " +
                                                                "health id auth-modes to gateway" + exception.StackTrace);
             }
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -247,7 +247,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.LinkingPhr, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.LinkingPhr, exception, "Error happened for " +
                                                                "health id auth-modes to gateway" + exception.StackTrace);
             }
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -269,14 +269,14 @@ namespace In.ProjectEKA.HipService.Creation
                     {
                         return responseContent;
                     }
-                    logger.LogError(LogEvents.Creation, "Error happened for check ABHA Address Exists with error response" + responseContent);
+                    logger.LogWarning(LogEvents.Creation, "Error happened for check ABHA Address Exists with error response" + responseContent);
                     return null;
                 }
                 
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for check ABHA Address Exists with error response");
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for check ABHA Address Exists with error response");
                 
             }
             return null;
@@ -298,14 +298,14 @@ namespace In.ProjectEKA.HipService.Creation
                         var profile = JsonConvert.DeserializeObject<ABHAAddressProfile>(responseContent);
                         return profile;
                     }
-                    logger.LogError(LogEvents.Creation, "Error happened for ABHA Address patient profile with error response" + responseContent);
+                    logger.LogWarning(LogEvents.Creation, "Error happened for ABHA Address patient profile with error response" + responseContent);
                     return null;
                 }
                 
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for ABHA Address patient profile");
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for ABHA Address patient profile");
                 
             }
             return null;

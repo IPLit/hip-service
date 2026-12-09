@@ -124,7 +124,7 @@ namespace In.ProjectEKA.HipService.Discovery
                         requestId, Serialize(gatewayDiscoveryRepresentation));
                     await gatewayClient.SendDataToGateway(PATH_ON_DISCOVER, gatewayDiscoveryRepresentation, cmSuffix,
                         correlationId, hipIdCareContext, requestId);
-                    logger.LogError(LogEvents.Discovery, $"Care context mismatch for {requestId} with hipId {hipId} and hipIdCareContext {hipIdCareContext}");
+                    logger.LogWarning(LogEvents.Discovery, $"Care context mismatch for {requestId} with hipId {hipId} and hipIdCareContext {hipIdCareContext}");
                     return;
                 }
 
@@ -154,7 +154,7 @@ namespace In.ProjectEKA.HipService.Discovery
                     requestId, Serialize(gatewayDiscoveryRepresentation));
                 await gatewayClient.SendDataToGateway(PATH_ON_DISCOVER, gatewayDiscoveryRepresentation, cmSuffix,
                     correlationId, hipId, requestId);
-                logger.LogError(LogEvents.Discovery, exception, $"Error happened for {requestId}");
+                logger.LogWarning(LogEvents.Discovery, exception, $"Error happened for {requestId}");
             }
         }
 

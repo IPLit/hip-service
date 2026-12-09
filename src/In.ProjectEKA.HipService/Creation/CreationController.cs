@@ -72,7 +72,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for " +
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for " +
                                                                "generate-aadhaar-otp request" + exception.StackTrace);
             }
 
@@ -118,7 +118,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for txnId: {txnId} for" +
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for txnId: {txnId} for" +
                                                                " verify-aadhaar-otp", txnId);
             }
 
@@ -150,7 +150,7 @@ namespace In.ProjectEKA.HipService.Creation
                     var responseContent = await response.Content.ReadAsStringAsync();
                     if (response.IsSuccessStatusCode)
                     {
-                        logger.LogError(responseContent);
+                        logger.LogWarning(responseContent);
                         var generationResponse =
                             JsonConvert.DeserializeObject<MobileOTPGenerationResponse>(responseContent);
                         TxnDictionary.AddOrUpdate(sessionId, generationResponse?.txnId, (key, existing) => generationResponse?.txnId);
@@ -162,7 +162,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for txnId: {txnId} for" +
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for txnId: {txnId} for" +
                                                                " generate-mobile-otp", txnId);
             }
 
@@ -203,7 +203,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for txnId: {txnId} for" +
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for txnId: {txnId} for" +
                                                                " verify-mobile-otp", txnId);
             }
 
@@ -237,7 +237,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for txnId: {txnId} for" +
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for txnId: {txnId} for" +
                                                                " get-abha-address-suggestions", txnId);
             }
 
@@ -270,7 +270,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception, "Error happened for create ABHA Address");
+                logger.LogWarning(LogEvents.Creation, exception, "Error happened for create ABHA Address");
             }
 
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -299,7 +299,7 @@ namespace In.ProjectEKA.HipService.Creation
             catch (Exception exception)
             {
                 HealthIdNumberTokenDictionary.TryGetValue(sessionId, out var tokenRequest);
-                logger.LogError(LogEvents.Creation, exception, $"Error happened for Abha-card generation with user token {tokenRequest?.token}");
+                logger.LogWarning(LogEvents.Creation, exception, $"Error happened for Abha-card generation with user token {tokenRequest?.token}");
             }
 
             return StatusCode(StatusCodes.Status500InternalServerError);
@@ -337,7 +337,7 @@ namespace In.ProjectEKA.HipService.Creation
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.Creation, exception,
+                logger.LogWarning(LogEvents.Creation, exception,
                     "Error happened for abha creation using aadhaar demo auth");
             }
 

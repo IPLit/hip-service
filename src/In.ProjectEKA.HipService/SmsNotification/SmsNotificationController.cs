@@ -69,7 +69,7 @@ namespace In.ProjectEKA.HipService.SmsNotification
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.UserAuth, exception, "Error happened for sms Notify request");
+                logger.LogWarning(LogEvents.UserAuth, exception, "Error happened for sms Notify request");
             }
             return StatusCode(StatusCodes.Status504GatewayTimeout,
                 new ErrorRepresentation(new Error(ErrorCode.GatewayTimedOut, "Gateway timed out")));

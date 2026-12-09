@@ -96,7 +96,7 @@ namespace In.ProjectEKA.HipService.Common.Model
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogError(ex, "Token validation failed.");
+                    Logger.LogWarning(ex, "Token validation failed.");
                     return AuthenticateResult.Fail(UnauthorizedError);
                 }
             }

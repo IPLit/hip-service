@@ -105,7 +105,7 @@ namespace In.ProjectEKA.HipService.UserAuth
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.UserAuth, exception, "Error happened for requestId: {RequestId} for" +
+                logger.LogWarning(LogEvents.UserAuth, exception, "Error happened for requestId: {RequestId} for" +
                                                                " fetch-mode request", requestId);
             }
 

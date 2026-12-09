@@ -102,7 +102,7 @@ namespace In.ProjectEKA.HipService.UserAuth
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.UserAuth, exception, "Error happened for requestId: {RequestId} for" +
+                logger.LogWarning(LogEvents.UserAuth, exception, "Error happened for requestId: {RequestId} for" +
                                                                " auth-init request", requestId);
             }
             return new ErrorRepresentation(new Error(ErrorCode.GatewayTimedOut, "Gateway timed out"));
@@ -207,7 +207,7 @@ namespace In.ProjectEKA.HipService.UserAuth
             }
             catch (Exception exception)
             {
-                logger.LogError(LogEvents.UserAuth, exception, "Error happened for requestId: {RequestId}", requestId);
+                logger.LogWarning(LogEvents.UserAuth, exception, "Error happened for requestId: {RequestId}", requestId);
             }
 
             return new Tuple<AuthConfirmResponse, ErrorRepresentation>(null, new ErrorRepresentation(new Error(ErrorCode.GatewayTimedOut, "Gateway timed out")));
