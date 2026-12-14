@@ -43,7 +43,7 @@ namespace In.ProjectEKA.HipService.OpenMrs
                 if (responseMessage.StatusCode == System.Net.HttpStatusCode.BadRequest ||
                     responseMessage.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
-                    Log.Information(
+                    Log.Warn(
                         "Failure getting data from OpenMRS {Uri} with status {StatusCode}",
                         requestUri,
                         responseMessage.StatusCode);

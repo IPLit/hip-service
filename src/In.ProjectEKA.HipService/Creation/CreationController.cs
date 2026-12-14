@@ -150,7 +150,7 @@ namespace In.ProjectEKA.HipService.Creation
                     var responseContent = await response.Content.ReadAsStringAsync();
                     if (response.IsSuccessStatusCode)
                     {
-                        logger.LogWarning(responseContent);
+                        logger.LogDebug(responseContent);
                         var generationResponse =
                             JsonConvert.DeserializeObject<MobileOTPGenerationResponse>(responseContent);
                         TxnDictionary.AddOrUpdate(sessionId, generationResponse?.txnId, (key, existing) => generationResponse?.txnId);

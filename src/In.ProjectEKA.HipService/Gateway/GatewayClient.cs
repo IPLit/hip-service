@@ -43,7 +43,7 @@ namespace In.ProjectEKA.HipService.Gateway
             this.tokenStore = tokenStore ?? GatewaySessionTokenStore.FromConfiguration(gatewayConfiguration);
         }
 
-        public virtual async Task<Option<string>> Authenticate(String correlationId)
+        public virtual async Task<Option<string>> Authenticate(string correlationId)
         {
             try
             {
@@ -92,10 +92,9 @@ namespace In.ProjectEKA.HipService.Gateway
                 message.Headers.Add("X-CM-ID", configuration.CmSuffix);
                 var responseMessage = await httpClient.SendAsync(message).ConfigureAwait(false);
                 var response = await responseMessage.Content.ReadAsStringAsync();
-
                 if (!responseMessage.IsSuccessStatusCode)
                 {
-                    Log.Information(
+                    Log.Warn(
                         "Failure in getting the token with status code {StatusCode}. Body: {Body}",
                         responseMessage.StatusCode, response);
                     return null;
@@ -105,7 +104,7 @@ namespace In.ProjectEKA.HipService.Gateway
                 var result = JsonConvert.DeserializeAnonymousType(response, definition);
                 if (result == null || string.IsNullOrEmpty(result.accessToken) || string.IsNullOrEmpty(result.tokenType))
                 {
-                    Log.Information(
+                    Log.Warn(
                         "Gateway session response did not include a token. Body: {Body}",
                         response);
                     return null;
@@ -174,7 +173,7 @@ namespace In.ProjectEKA.HipService.Gateway
                 var token = await Authenticate(correlationId).ConfigureAwait(false);
                 if (!token.HasValue)
                 {
-                    Log.Information("Failed to obtain gateway access token; skipping request to {GatewayUrl}", gatewayUrl);
+                    Log.Warn("Failed to obtain gateway access token; skipping request to {GatewayUrl}", gatewayUrl);
                     return GatewaySendResult.Failure;
                 }
 
@@ -195,13 +194,13 @@ namespace In.ProjectEKA.HipService.Gateway
                     {
                         if (IsDuplicateHipLink(responseBody))
                         {
-                            Log.Information(
+                            Log.Warn(
                                 "Gateway reports care context already linked for URI {@uri}. Body: {@body}",
                                 gatewayUrl, responseBody);
                             return GatewaySendResult.DuplicateLink;
                         }
 
-                        Log.Information(
+                        Log.Warn(
                             "Gateway returned non-success status {@status} for URI {@uri}. Body: {@body}",
                             responseMessage.StatusCode, gatewayUrl, responseBody);
                         return GatewaySendResult.Failure;

@@ -32,7 +32,7 @@ namespace In.ProjectEKA.DefaultHip.DataFlow
             foreach (var careContextReference in careContextReferences)
                 foreach (var result in patientData.GetOrDefault(careContextReference))
                 {
-                    Log.Information($"Returning file: {result}");
+                    Log.Debug($"Returning file: {result}");
                     bundles.Add(new CareBundle(careContextReference, result));
                 }
 

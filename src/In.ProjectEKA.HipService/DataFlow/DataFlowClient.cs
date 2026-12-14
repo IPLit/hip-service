@@ -81,7 +81,6 @@ namespace In.ProjectEKA.HipService.DataFlow
                 hipId = bahmniConfiguration.GetDefaultHfrId();
             try
             {
-
                 // TODO: Need to handle non 2xx response also
                 // Do not mutate shared HttpClient.DefaultRequestHeaders — Authorization is set per-request.
                 var token = await gatewayClient.Authenticate(correlationId).ConfigureAwait(false);

@@ -49,12 +49,21 @@ namespace In.ProjectEKA.HipService.DataFlow
             var consent = await consentRepository.GetFor(request.Consent.Id);
             if (consent == null) return ConsentArtefactNotFound();
             var (patientUuid, _) =
-                await linkPatientRepository.GetPatientUuid(consent.ConsentArtefact.Patient.Id);
+                await linkPatientRepository.GetPatientUuid(consent.ConsentArtefact.Patient.Id).ConfigureAwait(false);
             if (patientUuid.Equals(Guid.Empty))
             {
-                Log.Information("Link Confirmation has not completed yet. Waiting for 5 seconds..");
-                await Task.Delay(5000);
-                (patientUuid, _) = await linkPatientRepository.GetPatientUuid(consent.ConsentArtefact.Patient.Id);
+                Log.Warn("Link Confirmation has not completed yet. Waiting for 5 seconds..");
+                await Task.Delay(5000).ConfigureAwait(false);
+                (patientUuid, _) = await linkPatientRepository.GetPatientUuid(consent.ConsentArtefact.Patient.Id).ConfigureAwait(false);
+            }
+            if (patientUuid == Guid.Empty)
+            {
+                logger.Log(LogLevel.Warn, LogEvents.DataFlow,
+                    "Patient UUID still empty after retry for consent {ConsentId}, correlation {CorrelationId}",
+                    request.Consent.Id, correlationId);
+                return new Tuple<HealthInformationTransactionResponse, ErrorRepresentation>(
+                    null,
+                    new ErrorRepresentation(new Error(ErrorCode.ServerInternalError, ErrorMessage.InternalServerError)));
             }
             Log.Information("Intiating Data Request for Patient ID " + patientUuid.ToString() );
             var dataRequest = new DataRequest(consent.ConsentArtefact.CareContexts,
@@ -69,21 +78,13 @@ namespace In.ProjectEKA.HipService.DataFlow
                 correlationId,
                 patientUuid);
             var result = await dataFlowRepository.SaveRequest(request.TransactionId, request).ConfigureAwait(false);
-            var (response, errorRepresentation) = result.Map(r =>
+            if (result.IsFailure)
             {
-                var errorResponse = new ErrorRepresentation(new Error(ErrorCode.ServerInternalError,
-                    ErrorMessage.InternalServerError));
+                var errorResponse = new ErrorRepresentation(
+                    new Error(ErrorCode.ServerInternalError, ErrorMessage.InternalServerError));
+                logger.Log(LogLevel.Warn, LogEvents.DataFlow,
+                    "Failed to save data request: {@ErrorRepresentation}", errorResponse);
                 return new Tuple<HealthInformationTransactionResponse, ErrorRepresentation>(null, errorResponse);
-            }).ValueOr(new Tuple<HealthInformationTransactionResponse,
-                ErrorRepresentation>(new HealthInformationTransactionResponse(request.TransactionId), null));
-
-            if (errorRepresentation != null)
-            {
-                logger.Log(LogLevel.Error,
-                    LogEvents.DataFlow,
-                    "Failed to save data request: {@ErrorRepresentation}",
-                    errorRepresentation);
-                return new Tuple<HealthInformationTransactionResponse, ErrorRepresentation>(null, errorRepresentation);
             }
 
             if (IsExpired(request.KeyMaterial.DhPublicKey.Expiry))
@@ -96,9 +97,8 @@ namespace In.ProjectEKA.HipService.DataFlow
                     errorResponse);
                 return new Tuple<HealthInformationTransactionResponse, ErrorRepresentation>(null, errorResponse);
             }
-
             PublishDataRequest(dataRequest);
-            return new Tuple<HealthInformationTransactionResponse, ErrorRepresentation>(response, null);
+            return new Tuple<HealthInformationTransactionResponse, ErrorRepresentation>(new HealthInformationTransactionResponse(request.TransactionId), null);
         }
 
         public async Task<string> GetPatientId(string consentId)

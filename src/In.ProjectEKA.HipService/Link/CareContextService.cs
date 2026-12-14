@@ -145,7 +145,7 @@ namespace In.ProjectEKA.HipService.Link
             var i = 0;
             do
             {
-                await Task.Delay(gatewayConfiguration.TimeOut + 8000);
+                await Task.Delay(gatewayConfiguration.TimeOut + 8000).ConfigureAwait(false);
                 if (UserAuthMap.RequestIdToErrorMessage.TryRemove(requestId, out _))
                 {
                     break;
