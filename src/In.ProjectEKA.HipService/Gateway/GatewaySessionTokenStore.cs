@@ -24,7 +24,7 @@ namespace In.ProjectEKA.HipService.Gateway
     /// (configured via <c>SessionTokenRenewalBufferMinutes</c>).
     /// One refresh runs at a time; callers arriving during a refresh wait and reuse the new token.
     /// </summary>
-    public sealed class GatewaySessionTokenStore : IDisposable
+    public sealed class GatewaySessionTokenStore
     {
         private readonly TimeSpan renewalBuffer;
         private readonly Func<DateTime> clock;
@@ -103,20 +103,6 @@ namespace In.ProjectEKA.HipService.Gateway
             {
                 gate.Release();
             }
-        }
-
-        public void Dispose()
-        {
-            if (disposed)
-                return;
-
-            disposed = true;
-            lock (sync)
-            {
-                authorizationValue = null;
-                refreshAtUtc = DateTime.MinValue;
-            }
-            gate.Dispose();
         }
 
         private string ReadValidToken(DateTime now)
