@@ -58,7 +58,7 @@ namespace In.ProjectEKA.HipService.DataFlow
             }
             if (patientUuid == Guid.Empty)
             {
-                logger.Log(LogLevel.Warn, LogEvents.DataFlow,
+                logger.Log(LogLevel.Warning, LogEvents.DataFlow,
                     "Patient UUID still empty after retry for consent {ConsentId}, correlation {CorrelationId}",
                     request.Consent.Id, correlationId);
                 return new Tuple<HealthInformationTransactionResponse, ErrorRepresentation>(
@@ -78,11 +78,11 @@ namespace In.ProjectEKA.HipService.DataFlow
                 correlationId,
                 patientUuid);
             var result = await dataFlowRepository.SaveRequest(request.TransactionId, request).ConfigureAwait(false);
-            if (result.IsFailure)
+            if (result.IsFailure())
             {
                 var errorResponse = new ErrorRepresentation(
                     new Error(ErrorCode.ServerInternalError, ErrorMessage.InternalServerError));
-                logger.Log(LogLevel.Warn, LogEvents.DataFlow,
+                logger.Log(LogLevel.Warning, LogEvents.DataFlow,
                     "Failed to save data request: {@ErrorRepresentation}", errorResponse);
                 return new Tuple<HealthInformationTransactionResponse, ErrorRepresentation>(null, errorResponse);
             }

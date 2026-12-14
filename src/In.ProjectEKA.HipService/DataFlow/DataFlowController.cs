@@ -125,7 +125,7 @@ namespace In.ProjectEKA.HipService.DataFlow
                             DataFlowRequestStatus.ERRORED.ToString()),
                         error.Error,
                         new Resp(requestId));
-                    logger.Log(LogLevel.Warn,
+                    logger.Log(LogLevel.Warning,
                         LogEvents.DataFlow,
                         "Response for data request {@GatewayResponse}",
                         gatewayResponse);
