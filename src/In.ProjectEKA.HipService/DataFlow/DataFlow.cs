@@ -78,7 +78,7 @@ namespace In.ProjectEKA.HipService.DataFlow
                 correlationId,
                 patientUuid);
             var result = await dataFlowRepository.SaveRequest(request.TransactionId, request).ConfigureAwait(false);
-            if (result.IsFailure())
+            if (result.HasValue)
             {
                 var errorResponse = new ErrorRepresentation(
                     new Error(ErrorCode.ServerInternalError, ErrorMessage.InternalServerError));
