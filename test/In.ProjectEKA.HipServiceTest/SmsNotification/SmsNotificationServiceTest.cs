@@ -49,7 +49,7 @@ namespace In.ProjectEKA.HipServiceTest.SmsNotification
 
             result.Item1.Should().NotBeNull();
             result.Item2.Should().BeNull();
-            result.Item1.notification.phoneNo.Should().Be(phoneNo);
+            result.Item1.notification.phoneNo.Should().Be("9876543210");
         }
 
         [Fact]
@@ -134,7 +134,7 @@ namespace In.ProjectEKA.HipServiceTest.SmsNotification
                 bahmniConfiguration);
 
             result.Item2.Should().BeNull();
-            result.Item1.notification.phoneNo.Should().Be(phoneNo);
+            result.Item1.notification.phoneNo.Should().Be("9928974138");
             result.Item1.notification.hip.id.Should().Be("IN0000000001");
             result.Item1.notification.hip.name.Should().Be("Default%20Facility");
         }

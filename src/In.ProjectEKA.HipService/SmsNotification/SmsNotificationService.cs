@@ -50,8 +50,10 @@ namespace In.ProjectEKA.HipService.SmsNotification
             }
 
             var hip = new SmsNotifyHip(UrlEncoder.Default.Encode(hipName), UrlEncoder.Default.Encode(hipId));
-            var notification = new Model.SmsNotification(phoneNo, hip);
-            Log.Information("SmsNotify hip: {name}, {id} of abha address {healthId}", hip.name, hip.id, healthId);
+            var gatewayPhoneNo = UserAuthMap.NormalizePhoneNumber(phoneNo);
+            var notification = new Model.SmsNotification(gatewayPhoneNo, hip);
+            Log.Information("SmsNotify hip: {name}, {id} of abha address {healthId} phone {phone}",
+                hip.name, hip.id, healthId, gatewayPhoneNo);
 
             return new Tuple<GatewaySmsNotifyRequestRepresentation, ErrorRepresentation>(
                 new GatewaySmsNotifyRequestRepresentation(notification), null);

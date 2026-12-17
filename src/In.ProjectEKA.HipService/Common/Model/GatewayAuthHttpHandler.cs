@@ -21,7 +21,7 @@ public class GatewayAuthHttpHandler : HttpClientHandler
     {
         request.Headers.Add("X-CM-ID", Configuration.GetValue<string>("Gateway:cmSuffix"));
         request.Headers.Add("REQUEST-ID", Guid.NewGuid().ToString());
-        request.Headers.Add("TIMESTAMP", DateTime.UtcNow.ToString(Constants.TIMESTAMP_FORMAT));
+        request.Headers.Add("TIMESTAMP", HttpRequestHelper.GatewayTimestamp());
         HttpResponseMessage responseMessage = await base.SendAsync(request, cancellationToken);
         return responseMessage;
     }

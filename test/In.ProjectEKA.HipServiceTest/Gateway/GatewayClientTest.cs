@@ -316,6 +316,57 @@ namespace In.ProjectEKA.HipServiceTest.Gateway
         }
 
         [Fact]
+        public async Task EmptyServerErrorIsRetriedOnceWithAFreshRequest()
+        {
+            var handlerMock = new Mock<HttpMessageHandler>(MockBehavior.Strict);
+            var httpClient = new HttpClient(handlerMock.Object);
+            var configuration = new GatewayConfiguration
+            {
+                Url = "http://someUrl",
+                ClientId = TestBuilder.RandomString(),
+                ClientSecret = TestBuilder.RandomString(),
+                CmSuffix = "abdm"
+            };
+            var response = JsonConvert.SerializeObject(new
+            {
+                tokenType = "bearer",
+                accessToken = "token",
+                expiresIn = 1200
+            });
+            handlerMock
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>())
+                .ReturnsInOrder(
+                    () => Task.FromResult(new HttpResponseMessage
+                    {
+                        StatusCode = HttpStatusCode.InternalServerError
+                    }),
+                    () => Task.FromResult(new HttpResponseMessage
+                    {
+                        StatusCode = HttpStatusCode.Accepted,
+                        Content = new StringContent(response, Encoding.UTF8, MediaTypeNames.Application.Json)
+                    }));
+
+            var client = new GatewayClient(httpClient, configuration);
+            var result = await client.Authenticate(Uuid.Generate().ToString());
+
+            result.HasValue.Should().BeTrue();
+            handlerMock.Protected().Verify(
+                "SendAsync",
+                Times.Exactly(2),
+                ItExpr.Is<HttpRequestMessage>(message =>
+                    message.Content.Headers.ContentType.MediaType == MediaTypeNames.Application.Json
+                    && message.Content.Headers.ContentType.CharSet == null
+                    && message.Headers.Contains("REQUEST-ID")
+                    && message.Headers.Contains("TIMESTAMP")
+                    && message.Headers.Contains("X-CM-ID")),
+                ItExpr.IsAny<CancellationToken>());
+        }
+
+        [Fact]
         private async void ShouldNotReturnTokenWhenAnyExceptionHappened()
         {
             var handlerMock = new Mock<HttpMessageHandler>(MockBehavior.Strict);

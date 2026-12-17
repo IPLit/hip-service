@@ -4,6 +4,7 @@ using Newtonsoft.Json.Converters;
 namespace In.ProjectEKA.HipService.Common
 {
     using System;
+    using System.Globalization;
     using System.Net.Http;
     using System.Net.Mime;
     using System.Text;
@@ -45,7 +46,7 @@ namespace In.ProjectEKA.HipService.Common
                         new StringEnumConverter()
                     }
                 });
-                httpRequestMessage.Content = new StringContent(json, Encoding.UTF8, MediaTypeNames.Application.Json);
+                httpRequestMessage.Content = CreateJsonContent(json);
             }
 
             if (token != null)
@@ -65,7 +66,7 @@ namespace In.ProjectEKA.HipService.Common
             if (linkToken != null)
                 httpRequestMessage.Headers.Add("X-LINK-TOKEN", linkToken);
             httpRequestMessage.Headers.Add("REQUEST-ID", requestId ?? Guid.NewGuid().ToString());
-            httpRequestMessage.Headers.Add("TIMESTAMP", DateTime.UtcNow.ToString(Constants.TIMESTAMP_FORMAT));
+            httpRequestMessage.Headers.Add("TIMESTAMP", GatewayTimestamp());
             return httpRequestMessage;
         }
 
@@ -108,12 +109,7 @@ namespace In.ProjectEKA.HipService.Common
                         new StringEnumConverter()
                     }
                 });
-                httpRequestMessage.Content = new StringContent(json, Encoding.UTF8, contentType ?? MediaTypeNames.Application.Json);
-            }
-
-            if (contentType != null)
-            {
-                httpRequestMessage.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+                httpRequestMessage.Content = CreateJsonContent(json, contentType ?? MediaTypeNames.Application.Json);
             }
             if (token != null)
                 httpRequestMessage.Headers.Add(HeaderNames.Authorization, token);
@@ -132,8 +128,21 @@ namespace In.ProjectEKA.HipService.Common
             if (linkToken != null)
                 httpRequestMessage.Headers.Add("X-LINK-TOKEN", linkToken);
             httpRequestMessage.Headers.Add("REQUEST-ID", requestId ?? Guid.NewGuid().ToString());
-            httpRequestMessage.Headers.Add("TIMESTAMP", DateTime.UtcNow.ToString(Constants.TIMESTAMP_FORMAT));
+            httpRequestMessage.Headers.Add("TIMESTAMP", GatewayTimestamp());
             return httpRequestMessage;
+        }
+
+        public static StringContent CreateJsonContent(string json, string mediaType = null)
+        {
+            var content = new StringContent(json ?? string.Empty, new UTF8Encoding(false));
+            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
+                string.IsNullOrWhiteSpace(mediaType) ? MediaTypeNames.Application.Json : mediaType);
+            return content;
+        }
+
+        public static string GatewayTimestamp()
+        {
+            return DateTime.UtcNow.ToString(TIMESTAMP_FORMAT, CultureInfo.InvariantCulture);
         }
 
     }
