@@ -172,7 +172,7 @@ namespace In.ProjectEKA.HipService.Common.Model
 
             foreach (var key in jwks.Keys)
             {
-                if (key.Kid != null && key.Kid.Equals(kid, StringComparison.Ordinal))
+                if (key.Kid != null && key.Kid.Equals(kid, StringComparison.OrdinalIgnoreCase))
                 {
                     var certificateBytes = Base64UrlDecode(key.X5c[0]);
                     var certificate = new X509Certificate2(certificateBytes);

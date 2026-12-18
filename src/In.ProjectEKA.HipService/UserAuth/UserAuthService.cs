@@ -261,7 +261,11 @@ namespace In.ProjectEKA.HipService.UserAuth
         private string getHealthId(string accessToken)
         {
             var token = new JwtSecurityTokenHandler().ReadToken(accessToken) as JwtSecurityToken;
-            return token?.Claims.First(c => c.Type == "patientId").Value;
+            if (token != null)
+            {
+                return token.Claims.First(c => c.Type == "abhaAddress").Value;
+            }
+            return null;
         }
 
         public async Task<Tuple<AuthConfirm, ErrorRepresentation>> OnAuthConfirmResponse(
@@ -341,7 +345,7 @@ namespace In.ProjectEKA.HipService.UserAuth
                    
             }
             var healthId = onGenerateTokenRequest.AbhaAddress;
-            if(healthId == null)
+            if(string.IsNullOrEmpty(healthId))
             {
                 healthId = getHealthId(accessToken);
             }
@@ -349,7 +353,7 @@ namespace In.ProjectEKA.HipService.UserAuth
             var hipId = token?.Claims.First(c => c.Type == "hipId").Value;
             if (UserAuthMap.RequestIdToHipId.ContainsKey(onGenerateTokenRequest.Response.RequestId))
             {
-                if (hipId == null)
+                if (string.IsNullOrEmpty(hipId))
                     hipId = UserAuthMap.RequestIdToHipId[onGenerateTokenRequest.Response.RequestId];
             }
             Tuple<AuthConfirm, ErrorRepresentation> authConfirmResponse = await updateAuthConfirmRepository(healthId, accessToken, hipId);
@@ -388,7 +392,12 @@ namespace In.ProjectEKA.HipService.UserAuth
             if (hipId == null)
             {
                 hipId = bahmniConfiguration.GetDefaultHfrId();
-                if (UserAuthMap.RequestIdToHipId.ContainsKey(requestId.ToString()))
+                var token = new JwtSecurityTokenHandler().ReadToken(accessToken) as JwtSecurityToken;
+                if (token != null)
+                {
+                    hipId = token.Claims.First(c => c.Type == "hipId").Value;
+                }
+                if (string.IsNullOrEmpty(hipId) && UserAuthMap.RequestIdToHipId.ContainsKey(requestId.ToString()))
                 {
                     hipId = UserAuthMap.RequestIdToHipId[requestId.ToString()];
                 }
@@ -419,7 +428,7 @@ namespace In.ProjectEKA.HipService.UserAuth
                 var storedToken = string.IsNullOrWhiteSpace(existing.AccessToken) ? null : existing.AccessToken;
                 var token = incomingToken ?? storedToken;
                 var nameUnchanged = string.Equals(name, existing.HipName, StringComparison.OrdinalIgnoreCase);
-                var tokenUnchanged = string.Equals(token, storedToken, StringComparison.Ordinal);
+                var tokenUnchanged = string.Equals(token, storedToken);
                 if (nameUnchanged && tokenUnchanged)
                     return true;
                 var tokenToStore = string.IsNullOrWhiteSpace(token) ? existing.AccessToken : token;
@@ -461,8 +470,14 @@ namespace In.ProjectEKA.HipService.UserAuth
             if (!string.IsNullOrWhiteSpace(healthId) && !string.IsNullOrWhiteSpace(accessToken) && userAuthRepository != null)
             {
                 if (string.IsNullOrWhiteSpace(hipId))
+                {
                     hipId = bahmniConfiguration.GetDefaultHfrId();
-
+                    var token = new JwtSecurityTokenHandler().ReadToken(accessToken) as JwtSecurityToken;
+                    if (token != null)
+                    {
+                        hipId = token.Claims.First(c => c.Type == "hipId").Value;
+                    }
+                }
                 var authDetails = await userAuthRepository.GetAuthDetailsByHealthId(healthId, hipId).ConfigureAwait(false);
                 var stored = authDetails != null && authDetails.Item2 == null ? authDetails.Item1 : null;
                 if (stored != null)

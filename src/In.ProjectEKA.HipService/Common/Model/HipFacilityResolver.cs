@@ -35,7 +35,7 @@ namespace In.ProjectEKA.HipService.Common.Model
                 var storedToken = string.IsNullOrWhiteSpace(existing.AccessToken) ? null : existing.AccessToken;
                 var token = incomingToken ?? storedToken;
                 var nameUnchanged = string.Equals(name, existing.HipName, StringComparison.OrdinalIgnoreCase);
-                var tokenUnchanged = string.Equals(token, storedToken, StringComparison.Ordinal);
+                var tokenUnchanged = string.Equals(token, storedToken);
                 if (nameUnchanged && tokenUnchanged)
                     return true;
                 // Keep a blank token on an existing facility row until a real link token arrives.
