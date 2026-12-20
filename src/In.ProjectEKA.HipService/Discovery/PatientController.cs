@@ -73,7 +73,7 @@ namespace In.ProjectEKA.HipService.Discovery
             Log.Information("In GetPatientCareContext Method -----> ");
             var patientId = request.Patient.Id;
             Log.Information("Patient Id -----> " + patientId);
-            var cmSuffix = patientId.Substring(patientId.LastIndexOf("@", StringComparison.Ordinal) + 1);
+            var cmSuffix = patientId.Substring(patientId.LastIndexOf("@") + 1);
             Log.Information("CM suffix -----> " + cmSuffix);
             Log.Information("Request Id -----> " + requestId);
             Log.Information("Hip Id -----> " + hipId);

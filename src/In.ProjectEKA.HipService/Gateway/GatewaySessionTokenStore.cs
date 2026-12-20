@@ -79,7 +79,7 @@ namespace In.ProjectEKA.HipService.Gateway
                 if (created == null || string.IsNullOrEmpty(created.AuthorizationValue))
                 {
                     // Preserve any existing cached token rather than wiping it on an empty/null response.
-                    Log.Debug("Gateway session accessToken is null or empty!");
+                    Log.Warn("Gateway session accessToken is null or empty!");
                     return null;
                 }
 
