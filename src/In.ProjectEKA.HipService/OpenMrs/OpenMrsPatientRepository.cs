@@ -116,5 +116,18 @@ namespace In.ProjectEKA.HipService.OpenMrs
                 .Where(part => !string.IsNullOrWhiteSpace(part)));
             return string.IsNullOrWhiteSpace(fullName) ? null : fullName;
         }
+
+        public async Task<Option<Patient>> PatientOnlyWithAsync(string patientIdentifier)
+        {
+            var fhirPatient = await _patientDal.LoadPatientAsyncWithIdentifier(patientIdentifier);
+            if (fhirPatient == null)
+                return Option.None<Patient>();
+
+            var firstName = fhirPatient.Name[0].GivenElement.FirstOrDefault().ToString();
+            var hipPatient = fhirPatient.ToHipPatient(firstName);
+            if (hipPatient == null)
+                return Option.None<Patient>();
+            return Option.Some(hipPatient);
+        }
     }
 }

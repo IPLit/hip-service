@@ -307,7 +307,7 @@ namespace In.ProjectEKA.HipService.Link
             if (exception != null)
                 return new ErrorRepresentation(new Error(ErrorCode.NoLinkRequestFound, ErrorMessage.NoLinkRequestFound));
             cmId = linkEnquires.ConsentManagerId;
-            var patient = await patientRepository.PatientWithAsync(linkEnquires.PatientReferenceNumber);
+            var patient = await patientRepository.PatientOnlyWithAsync(linkEnquires.PatientReferenceNumber);
             return await patient.Map( async patient =>
                 {
                     var savedLinkRequests = await linkPatientRepository.Get(linkReferenceNumber);

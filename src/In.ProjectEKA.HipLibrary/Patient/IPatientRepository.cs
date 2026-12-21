@@ -16,5 +16,7 @@ namespace In.ProjectEKA.HipLibrary.Patient
         Task<IQueryable<Patient>> PatientsWithVerifiedId(string healthId);
 
         Task<IQueryable<Patient>> PatientsWithDemographics(string name, AdministrativeGender? gender, string yearOfBirth, string phoneNumber);
+
+        Task<Option<Patient>> PatientOnlyWithAsync(string patientIdentifier);
     }
 }
