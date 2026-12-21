@@ -292,6 +292,7 @@ namespace In.ProjectEKA.HipService.Link
                 .ConfigureAwait(false);
             return savedLinkRequest.HasValue;
         }
+
         public async Task<ErrorRepresentation> VerifyAndLinkCareContexts(String requestId)
         {
             // on_carecontext echoes the gateway request id. LinkEnquires is stored under the
@@ -301,7 +302,7 @@ namespace In.ProjectEKA.HipService.Link
                 .MatchSome(initiated => linkReferenceNumber = initiated.LinkReferenceNumber);
 
             var (linkEnquires, exception) =
-                await linkPatientRepository.GetPatientFor(linkReferenceNumber);
+                await linkPatientRepository.GetPatientFor(linkReferenceNumber).ConfigureAwait(false);
             var cmId = "";
             if (exception != null)
                 return new ErrorRepresentation(new Error(ErrorCode.NoLinkRequestFound, ErrorMessage.NoLinkRequestFound));

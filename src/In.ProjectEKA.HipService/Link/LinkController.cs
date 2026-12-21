@@ -171,7 +171,7 @@ namespace In.ProjectEKA.HipService.Link
             else if (confirmation.Status != null)
             {
                     var error =
-                        await linkPatient.VerifyAndLinkCareContexts(confirmation.Response.RequestId);
+                        await linkPatient.VerifyAndLinkCareContexts(confirmation.Response.RequestId).ConfigureAwait(false);
                     if (error != null)
                     {
                         Log.Error(error);
