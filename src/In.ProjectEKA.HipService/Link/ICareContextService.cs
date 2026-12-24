@@ -15,10 +15,10 @@ namespace In.ProjectEKA.HipService.Link
         public Task<Tuple<GatewayNotificationContextRepresentation, ErrorRepresentation>> NotificationContextResponse(
             NewContextRequest notifyContextRequest, CareContextRepresentation context);
 
-        public Task CallNotifyContext(NewContextRequest newContextRequest,
+        public Task<bool> CallNotifyContext(NewContextRequest newContextRequest,
             CareContextRepresentation context);
 
-        public Task CallAddContext(NewContextRequest newContextRequest);
+        public Task<bool> CallAddContext(NewContextRequest newContextRequest);
         public bool IsLinkedContext(List<string> careContexts, string context);
         Task SetAccessToken(string patientReferenceNumber, string hipId);
     }

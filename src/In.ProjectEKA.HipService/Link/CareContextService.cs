@@ -185,14 +185,17 @@ namespace In.ProjectEKA.HipService.Link
                 (new GatewayNotificationContextRepresentation(notification), null);
         }
 
-        public async Task CallNotifyContext(NewContextRequest newContextRequest, CareContextRepresentation context)
+        public async Task<bool> CallNotifyContext(NewContextRequest newContextRequest, CareContextRepresentation context)
         {
             try
             {
                 var (gatewayNotificationContextRepresentation, error) =
                     await NotificationContextResponse(newContextRequest, context).ConfigureAwait(false);
                 if (error != null)
+                {
                     Log.Information("Notify for Care Context failed with error: {@Error}", error);
+                    return false;
+                }
 
                 var cmSuffix = gatewayConfiguration.CmSuffix;
                 // Extract visit UUID from care context reference
@@ -210,7 +213,7 @@ namespace In.ProjectEKA.HipService.Link
                 {
                     Log.Error("Unable to get link token for healthId: {healthId} and hipId: {hipId}. Skipping care context notification for patient {PatientReferenceNumber} and care context {CareContextReference}",
                         newContextRequest.HealthId, hipId, newContextRequest.PatientReferenceNumber, context.ReferenceNumber);
-                    return;
+                    return false;
                 }
                 UserAuthMap.UpdateHealthIdToLatestVisitUuid(newContextRequest.HealthId, visitUuid);
                 Log.Information(
@@ -224,16 +227,19 @@ namespace In.ProjectEKA.HipService.Link
                     Log.Information(
                         "Failed to send care context notification to gateway for patient {PatientReferenceNumber} and care context {CareContextReference}",
                         newContextRequest.PatientReferenceNumber, context.ReferenceNumber);
+                    return false;
                 }
+                return true;
             }
             catch (Exception exception)
             {
                 Log.Error("Error happened for notification-care context request for patient {PatientReferenceNumber} and care context {CareContextReference}",
                     newContextRequest?.PatientReferenceNumber, context?.ReferenceNumber);
+                return false;
             }
         }
 
-        public async Task CallAddContext(NewContextRequest newContextRequest)
+        public async Task<bool> CallAddContext(NewContextRequest newContextRequest)
         {
             try
             {
@@ -261,7 +267,7 @@ namespace In.ProjectEKA.HipService.Link
                     Log.Error(
                         "Unable to get link token: {linkToken} for healthId: {healthId} and hipId: {hipId}. Skipping add-care context for patient {PatientReferenceNumber}",
                         linkToken, abhaAddress, hipId, newContextRequest.PatientReferenceNumber);
-                    return;
+                    return false;
                 }
                 var cmSuffix = gatewayConfiguration.CmSuffix;
                 var requestId = Guid.NewGuid();
@@ -270,7 +276,7 @@ namespace In.ProjectEKA.HipService.Link
                 if (error != null)
                 {
                     Log.Error("Linking Care Context failed with error: {@Error}", error);
-                    return;
+                    return false;
                 }
                 Log.Information(
                     "Request for add-context to gateway: {@GatewayResponse}",
@@ -284,9 +290,13 @@ namespace In.ProjectEKA.HipService.Link
                         "Care context already linked at gateway for patient {PatientReferenceNumber}. Recording it locally and sending context notify.",
                         newContextRequest.PatientReferenceNumber);
                     await RememberLinkedCareContexts(newContextRequest, requestId.ToString()).ConfigureAwait(false);
+                    var notified = true;
                     foreach (var context in newContextRequest.CareContexts)
-                        await CallNotifyContext(newContextRequest, context).ConfigureAwait(false);
-                    return;
+                    {
+                        if (!await CallNotifyContext(newContextRequest, context).ConfigureAwait(false))
+                            notified = false;
+                    }
+                    return notified;
                 }
 
                 if (!sent.Succeeded)
@@ -294,14 +304,16 @@ namespace In.ProjectEKA.HipService.Link
                     Log.Information(
                         "Failed to send add-care context request to gateway for patient {PatientReferenceNumber}",
                         newContextRequest.PatientReferenceNumber);
-                    return;
+                    return false;
                 }
                 await RememberLinkedCareContexts(newContextRequest, requestId.ToString()).ConfigureAwait(false);
+                return true;
             }
             catch (Exception exception)
             {
                 Log.Error("Error happened for add-care context request for patient {PatientReferenceNumber}",
                     newContextRequest?.PatientReferenceNumber);
+                return false;
             }
         }
 

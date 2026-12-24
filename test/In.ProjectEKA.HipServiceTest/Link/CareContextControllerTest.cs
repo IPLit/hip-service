@@ -123,6 +123,7 @@ namespace In.ProjectEKA.HipServiceTest.Link
                 .ReturnsAsync(new Tuple<List<string>, Exception>(linkedCareContexts, null));
             careContextService.Setup(e => e.IsLinkedContext(linkedCareContexts, careContexts[0].ReferenceNumber))
                 .Returns(false);
+            careContextService.Setup(e => e.CallAddContext(newContextRequest)).ReturnsAsync(true);
             await careContextController.PassContext(newContextRequest);
 
             careContextService.Verify(a => a.CallAddContext(newContextRequest), Times.Exactly(1));
@@ -142,6 +143,7 @@ namespace In.ProjectEKA.HipServiceTest.Link
                 .ReturnsAsync(new Tuple<List<string>, Exception>(linkedCareContexts, null));
             careContextService.Setup(e => e.IsLinkedContext(linkedCareContexts, careContext.ReferenceNumber))
                 .Returns(true);
+            careContextService.Setup(e => e.CallNotifyContext(newContextRequest, careContext)).ReturnsAsync(true);
 
             await careContextController.PassContext(newContextRequest);
 
@@ -162,6 +164,7 @@ namespace In.ProjectEKA.HipServiceTest.Link
 
             linkPatientRepository.Setup(e => e.GetLinkedCareContextsOfPatient(newContextRequest.PatientReferenceNumber))
                 .ReturnsAsync(new Tuple<List<string>, Exception>(null, null));
+            careContextService.Setup(e => e.CallAddContext(newContextRequest)).ReturnsAsync(true);
 
             await careContextController.PassContext(newContextRequest);
 
@@ -184,18 +187,19 @@ namespace In.ProjectEKA.HipServiceTest.Link
                 .Returns(true);
             careContextService.Setup(e => e.CallNotifyContext(newContextRequest, linked))
                 .ThrowsAsync(new InvalidOperationException("notify failed"));
+            careContextService.Setup(e => e.CallAddContext(It.IsAny<NewContextRequest>())).ReturnsAsync(true);
 
             var result = await careContextController.PassContext(newContextRequest);
 
-            var status = Assert.IsType<StatusCodeResult>(result);
-            Assert.Equal(StatusCodes.Status200OK, status.StatusCode);
+            var errorResult = Assert.IsType<ObjectResult>(result);
+            Assert.Equal(StatusCodes.Status502BadGateway, errorResult.StatusCode);
             careContextService.Verify(a => a.CallAddContext(It.Is<NewContextRequest>(request =>
                 request.CareContexts.Count == 1 &&
                 request.CareContexts[0].ReferenceNumber == unlinked.ReferenceNumber)), Times.Once);
         }
 
         [Fact]
-        public async Task ReturnsOkWhenAddContextFails()
+        public async Task ReturnsErrorWhenAddContextFails()
         {
             var careContexts = new List<CareContextRepresentation>
             {
@@ -211,8 +215,29 @@ namespace In.ProjectEKA.HipServiceTest.Link
 
             var result = await careContextController.PassContext(newContextRequest);
 
-            var status = Assert.IsType<StatusCodeResult>(result);
-            Assert.Equal(StatusCodes.Status200OK, status.StatusCode);
+            var errorResult = Assert.IsType<ObjectResult>(result);
+            Assert.Equal(StatusCodes.Status502BadGateway, errorResult.StatusCode);
+        }
+
+        [Fact]
+        public async Task ReturnsErrorWhenAddContextReturnsFalse()
+        {
+            var careContexts = new List<CareContextRepresentation>
+            {
+                new CareContextRepresentation("visit-1", "OPD")
+            };
+            var newContextRequest = new NewContextRequest("GAN204041", "some",
+                careContexts, "hinapatel@sbx");
+
+            linkPatientRepository.Setup(e => e.GetLinkedCareContextsOfPatient(newContextRequest.PatientReferenceNumber))
+                .ReturnsAsync(new Tuple<List<string>, Exception>(null, null));
+            careContextService.Setup(e => e.CallAddContext(It.IsAny<NewContextRequest>()))
+                .ReturnsAsync(false);
+
+            var result = await careContextController.PassContext(newContextRequest);
+
+            var errorResult = Assert.IsType<ObjectResult>(result);
+            Assert.Equal(StatusCodes.Status502BadGateway, errorResult.StatusCode);
         }
     }
 }

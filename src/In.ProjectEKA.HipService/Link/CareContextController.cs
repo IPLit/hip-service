@@ -67,6 +67,7 @@ namespace In.ProjectEKA.HipService.Link
                         newContextRequest.PatientReferenceNumber);
                 }
                 var contextsToLink = new List<CareContextRepresentation>();
+                var gatewayCallFailed = false;
                 foreach (var context in newContextRequest.CareContexts)
                 {
                     try
@@ -75,7 +76,8 @@ namespace In.ProjectEKA.HipService.Link
                         Log.Information($"context.ReferenceNumber: {context.ReferenceNumber} context.display: {context.Display}");
                         if (careContexts != null && careContextService.IsLinkedContext(careContexts, context.ReferenceNumber))
                         {
-                            await careContextService.CallNotifyContext(newContextRequest, context);
+                            if (!await careContextService.CallNotifyContext(newContextRequest, context).ConfigureAwait(false))
+                                gatewayCallFailed = true;
                             continue;
                         }
 
@@ -95,6 +97,7 @@ namespace In.ProjectEKA.HipService.Link
                     }
                     catch (Exception contextException)
                     {
+                        gatewayCallFailed = true;
                         Log.Error("PassContext failed for patient {PatientReferenceNumber} and care context {CareContextReference}",
                             newContextRequest.PatientReferenceNumber, context?.ReferenceNumber);
                     }
@@ -111,13 +114,22 @@ namespace In.ProjectEKA.HipService.Link
                                 newContextRequest.PatientName,
                                 contextsToLink,
                                 newContextRequest.HealthId);
-                        await careContextService.CallAddContext(addRequest).ConfigureAwait(false);
+                        if (!await careContextService.CallAddContext(addRequest).ConfigureAwait(false))
+                            gatewayCallFailed = true;
                     }
                     catch (Exception addException)
                     {
+                        gatewayCallFailed = true;
                         Log.Error("PassContext add-context failed for patient {PatientReferenceNumber}",
                             newContextRequest.PatientReferenceNumber);
                     }
+                }
+                if (gatewayCallFailed)
+                {
+                    return StatusCode(StatusCodes.Status502BadGateway,
+                        new ErrorRepresentation(new Error(ErrorCode.GatewayTimedOut,
+                            "New care context linking to gateway failed for patient " +
+                        newContextRequest.PatientReferenceNumber)));
                 }
                 return StatusCode(StatusCodes.Status200OK);
             }
