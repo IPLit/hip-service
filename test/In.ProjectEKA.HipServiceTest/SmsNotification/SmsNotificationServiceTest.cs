@@ -78,6 +78,8 @@ namespace In.ProjectEKA.HipServiceTest.SmsNotification
             result.Item2.Should().BeNull();
             result.Item1.notification.hip.id.Should().Be("IN0000000001");
             result.Item1.notification.hip.name.Should().Be("Default%20Facility");
+            result.Item1.HipId.Should().Be("IN0000000001");
+            result.Item1.dump(result.Item1).Should().NotContain("HipId");
         }
 
         [Fact]
@@ -180,6 +182,7 @@ namespace In.ProjectEKA.HipServiceTest.SmsNotification
             result.Item2.Should().BeNull();
             result.Item1.notification.hip.id.Should().Be("IN-VISIT");
             result.Item1.notification.hip.name.Should().Be("Visit%20Facility");
+            result.Item1.HipId.Should().Be("IN-VISIT");
         }
 
         [Fact]

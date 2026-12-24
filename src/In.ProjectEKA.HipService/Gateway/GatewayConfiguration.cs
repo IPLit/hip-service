@@ -5,6 +5,12 @@ namespace In.ProjectEKA.HipService.Gateway
         public string Url { get; set; }
         
         public int TimeOut { get; set; }
+
+        /// <summary>
+        /// HTTP client timeout in seconds for outbound gateway and related calls.
+        /// Separate from <see cref="TimeOut"/>, which is the auth-poll wait in milliseconds.
+        /// </summary>
+        public int HttpTimeoutSeconds { get; set; } = 60;
         
         public int Counter { get; set; }
         public string ClientId { get; set; }

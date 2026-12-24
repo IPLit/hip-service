@@ -63,8 +63,11 @@ namespace In.ProjectEKA.HipService.SmsNotification
                     "Request for sms Notify to gateway: {@GatewayResponse}",
                     gatewaySmsNotifyRequestRepresentation.dump(gatewaySmsNotifyRequestRepresentation));
                 
+                var hipId = string.IsNullOrWhiteSpace(gatewaySmsNotifyRequestRepresentation.HipId)
+                    ? null
+                    : gatewaySmsNotifyRequestRepresentation.HipId;
                 await gatewayClient.TrySendDataToGateway(PATH_SMS_NOTIFY, gatewaySmsNotifyRequestRepresentation,
-                    cmSuffix, correlationId);
+                    cmSuffix, correlationId, hipId);
                 return Accepted();
             }
             catch (Exception exception)

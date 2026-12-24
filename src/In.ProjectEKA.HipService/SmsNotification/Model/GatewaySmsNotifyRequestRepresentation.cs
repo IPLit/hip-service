@@ -7,9 +7,13 @@ namespace In.ProjectEKA.HipService.SmsNotification.Model
     {
         public SmsNotification notification { get; }
 
-        public GatewaySmsNotifyRequestRepresentation(SmsNotification notification)
+        [JsonIgnore]
+        public string HipId { get; }
+
+        public GatewaySmsNotifyRequestRepresentation(SmsNotification notification, string hipId = null)
         {
             this.notification = notification;
+            HipId = hipId;
         }
 
         public string dump(Object o)

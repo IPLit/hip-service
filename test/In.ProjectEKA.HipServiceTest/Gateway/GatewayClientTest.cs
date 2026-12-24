@@ -171,6 +171,46 @@ namespace In.ProjectEKA.HipServiceTest.Gateway
         }
 
         [Fact]
+        private async Task ShouldSendHipIdHeaderOnSmsNotify()
+        {
+            var handlerMock = new Mock<HttpMessageHandler>(MockBehavior.Strict);
+            var httpClient = new HttpClient(handlerMock.Object);
+            var gatewayConfiguration = new GatewayConfiguration {Url = "http://someUrl"};
+            var gatewayClient = new GatewayClient(httpClient, gatewayConfiguration);
+            var token = JsonConvert.SerializeObject(new {accessToken = "Whatever", tokenType = "Bearer"});
+            var expectedUri = new Uri($"{gatewayConfiguration.Url}{PATH_SMS_NOTIFY}");
+            handlerMock
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>())
+                .ReturnsInOrder(() => Task.FromResult(new HttpResponseMessage
+                {
+                    StatusCode = HttpStatusCode.OK,
+                    Content = new StringContent(token, Encoding.UTF8, MediaTypeNames.Application.Json)
+                }), () => Task.FromResult(new HttpResponseMessage
+                {
+                    StatusCode = HttpStatusCode.Accepted,
+                    Content = new StringContent(string.Empty)
+                }));
+
+            var sent = await gatewayClient.TrySendDataToGateway(PATH_SMS_NOTIFY, new { }, "sbx",
+                Uuid.Generate().ToString(), "IN-VISIT");
+
+            sent.Succeeded.Should().BeTrue();
+            handlerMock.Protected().Verify(
+                "SendAsync",
+                Times.Exactly(1),
+                ItExpr.Is<HttpRequestMessage>(message => message.Method == HttpMethod.Post
+                                                         && message.RequestUri == expectedUri
+                                                         && message.Headers.Contains("X-HIP-ID")
+                                                         && string.Join(",", message.Headers.GetValues("X-HIP-ID")) ==
+                                                         "IN-VISIT"),
+                ItExpr.IsAny<CancellationToken>());
+        }
+
+        [Fact]
         private async void ShouldReturnAccessToken()
         {
             var handlerMock = new Mock<HttpMessageHandler>(MockBehavior.Strict);

@@ -65,12 +65,13 @@ namespace In.ProjectEKA.HipService
                     chain,
                     sslPolicyErrors) => true
             };
+            var httpTimeoutSeconds = Configuration.GetSection("Gateway:httpTimeoutSeconds").Get<int>();
+            if (httpTimeoutSeconds <= 0)
+                httpTimeoutSeconds = 60;
             HttpClient = new HttpClient(clientHandler)
             {
-                Timeout = TimeSpan.FromSeconds(Configuration.GetSection("Gateway:timeout").Get<int>())
+                Timeout = TimeSpan.FromSeconds(httpTimeoutSeconds)
             };
-            // Create new connection everytime
-            HttpClient.DefaultRequestHeaders.Add("Connection", "close");
             IdentityModelEventSource.ShowPII = true;
         }
 

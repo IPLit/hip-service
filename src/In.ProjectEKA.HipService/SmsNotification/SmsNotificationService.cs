@@ -56,7 +56,7 @@ namespace In.ProjectEKA.HipService.SmsNotification
                 hip.name, hip.id, healthId, gatewayPhoneNo);
 
             return new Tuple<GatewaySmsNotifyRequestRepresentation, ErrorRepresentation>(
-                new GatewaySmsNotifyRequestRepresentation(notification), null);
+                new GatewaySmsNotifyRequestRepresentation(notification, hipId), null);
         }
 
         private async Task<string> ResolveHealthId(string phoneNo)
