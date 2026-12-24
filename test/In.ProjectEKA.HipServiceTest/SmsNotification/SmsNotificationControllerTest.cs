@@ -1,5 +1,6 @@
 using System;
 using System.Net.Http;
+using System.Threading.Tasks;
 using Hl7.Fhir.Model;
 using In.ProjectEKA.HipLibrary.Patient.Model;
 using In.ProjectEKA.HipService.Common.Model;
@@ -9,6 +10,7 @@ using Moq;
 using In.ProjectEKA.HipService.Gateway;
 using In.ProjectEKA.HipService.OpenMrs;
 using In.ProjectEKA.HipService.SmsNotification.Model;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Xunit;
 using static In.ProjectEKA.HipService.Common.Constants;
@@ -137,6 +139,55 @@ namespace In.ProjectEKA.HipServiceTest.SmsNotification
             if (smsNotification != null)
                 return true;
             return false;
+        }
+
+        [Fact]
+        public async Task SendSMSNotification_should_return_accepted_when_notify2_succeeds()
+        {
+            var representation = SmsNotifyRepresentation();
+            smsNotificationService
+                .Setup(service => service.SmsNotifyRequest(It.IsAny<SmsNotifyRequest>(), It.IsAny<BahmniConfiguration>()))
+                .ReturnsAsync(Tuple.Create(representation, (ErrorRepresentation) null));
+            gatewayClient
+                .Setup(client => client.TrySendDataToGateway(PATH_SMS_NOTIFY, representation, "sbx", "corr-1", "IN1",
+                    null, null))
+                .ReturnsAsync(GatewaySendResult.Success);
+
+            var result = await ControllerWithMocks().SendSMSNotification("corr-1", new SmsNotifyRequest("9999999999"));
+
+            Assert.IsType<AcceptedResult>(result);
+        }
+
+        [Fact]
+        public async Task SendSMSNotification_should_return_error_when_notify2_fails()
+        {
+            var representation = SmsNotifyRepresentation();
+            smsNotificationService
+                .Setup(service => service.SmsNotifyRequest(It.IsAny<SmsNotifyRequest>(), It.IsAny<BahmniConfiguration>()))
+                .ReturnsAsync(Tuple.Create(representation, (ErrorRepresentation) null));
+            gatewayClient
+                .Setup(client => client.TrySendDataToGateway(PATH_SMS_NOTIFY, representation, "sbx", "corr-1", "IN1",
+                    null, null))
+                .ReturnsAsync(GatewaySendResult.Failure);
+
+            var result = await ControllerWithMocks().SendSMSNotification("corr-1", new SmsNotifyRequest("9999999999"));
+
+            var errorResult = Assert.IsType<ObjectResult>(result);
+            Assert.Equal(StatusCodes.Status502BadGateway, errorResult.StatusCode);
+        }
+
+        private SmsNotificationController ControllerWithMocks()
+        {
+            return new SmsNotificationController(gatewayClient.Object, logger.Object, smsNotificationService.Object,
+                new BahmniConfiguration(new Mock<IOpenMrsClient>().Object), gatewayConfiguration, new HttpClient(),
+                new OpenMrsConfiguration());
+        }
+
+        private static GatewaySmsNotifyRequestRepresentation SmsNotifyRepresentation()
+        {
+            return new GatewaySmsNotifyRequestRepresentation(
+                new HipService.SmsNotification.Model.SmsNotification("9999999999", new SmsNotifyHip("Facility", "IN1")),
+                "IN1");
         }
 
         [Fact]

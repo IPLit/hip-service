@@ -66,8 +66,15 @@ namespace In.ProjectEKA.HipService.SmsNotification
                 var hipId = string.IsNullOrWhiteSpace(gatewaySmsNotifyRequestRepresentation.HipId)
                     ? null
                     : gatewaySmsNotifyRequestRepresentation.HipId;
-                await gatewayClient.TrySendDataToGateway(PATH_SMS_NOTIFY, gatewaySmsNotifyRequestRepresentation,
-                    cmSuffix, correlationId, hipId);
+                var sendResult = await gatewayClient.TrySendDataToGateway(PATH_SMS_NOTIFY,
+                    gatewaySmsNotifyRequestRepresentation, cmSuffix, correlationId, hipId);
+                if (sendResult?.Succeeded != true)
+                {
+                    var phoneNo = smsNotifyRequest.phoneNo;
+                    logger.LogWarning("SMS notify2 to gateway failed for hip {HipId} for phoneNumber {phoneNo}", hipId, phoneNo);
+                    return StatusCode(StatusCodes.Status502BadGateway,
+                        new ErrorRepresentation(new Error(ErrorCode.GatewayTimedOut, "SMS notify2 to gateway failed")));
+                }
                 return Accepted();
             }
             catch (Exception exception)
